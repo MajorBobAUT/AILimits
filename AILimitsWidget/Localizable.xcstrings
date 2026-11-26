@@ -1,0 +1,386 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ / %@ requests" : {
+      "comment" : "Used / total requests",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ Anfragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@ requests"
+          }
+        }
+      }
+    },
+    "%@ / %@ tokens" : {
+      "comment" : "Used / total tokens",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ Tokens"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@ tokens"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "comment" : "Remaining share of a limit, e.g. '80 % left'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ übrig"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "comment" : "Cost against budget, e.g. '$3.42 of $10.00'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@ tokens" : {
+      "comment" : "Total tokens, e.g. '1.2M tokens'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Tokens"
+          }
+        }
+      }
+    },
+    "Access denied by the provider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff vom Anbieter verweigert"
+          }
+        }
+      }
+    },
+    "AI Limits" : {
+      "shouldTranslate" : false
+    },
+    "Current Session" : {
+      "comment" : "Rolling usage window of a subscription, e.g. 5 hours",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelle Sitzung"
+          }
+        }
+      }
+    },
+    "Daily and weekly limits of your AI providers at a glance." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tages- und Wochenlimits deiner KI-Anbieter auf einen Blick."
+          }
+        }
+      }
+    },
+    "Fetches the current daily and weekly limits of all enabled AI providers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruft die aktuellen Tages- und Wochenlimits aller aktivierten KI-Anbieter ab."
+          }
+        }
+      }
+    },
+    "in %@" : {
+      "comment" : "Compact countdown until a limit resets, e.g. 'in 2h 13m'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in %@"
+          }
+        }
+      }
+    },
+    "Invalid response from the server" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültige Antwort vom Server"
+          }
+        }
+      }
+    },
+    "Left · %@" : {
+      "comment" : "Widget header: values are remaining amounts, followed by the update time, e.g. 'Left · 14:32'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übrig · %@"
+          }
+        }
+      }
+    },
+    "No Data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Daten"
+          }
+        }
+      }
+    },
+    "No internet connection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Internetverbindung"
+          }
+        }
+      }
+    },
+    "Not signed in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angemeldet"
+          }
+        }
+      }
+    },
+    "Open the app or refresh" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App öffnen oder aktualisieren"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        }
+      }
+    },
+    "Refresh Limits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits aktualisieren"
+          }
+        }
+      }
+    },
+    "Requests per Minute" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfragen pro Minute"
+          }
+        }
+      }
+    },
+    "Requests/min" : {
+      "comment" : "Short label for requests per minute",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfr./Min."
+          }
+        }
+      }
+    },
+    "Resets %@" : {
+      "comment" : "Weekday and time the weekly window resets, e.g. 'Resets Mon 01:00'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset: %@"
+          }
+        }
+      }
+    },
+    "Resets in %@" : {
+      "comment" : "Countdown until the window resets, e.g. 'Resets in 4 hr, 12 min'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset in %@"
+          }
+        }
+      }
+    },
+    "Resets soon" : {
+      "comment" : "Limit resets in a moment",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset gleich"
+          }
+        }
+      }
+    },
+    "Server error (%lld)" : {
+      "comment" : "HTTP status code",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverfehler (%lld)"
+          }
+        }
+      }
+    },
+    "Session" : {
+      "comment" : "Short label for the current usage session",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung"
+          }
+        }
+      }
+    },
+    "Session expired – please sign in again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung abgelaufen – bitte erneut anmelden"
+          }
+        }
+      }
+    },
+    "Signed in – usage data isn’t available yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angemeldet – Nutzungsdaten sind noch nicht verfügbar"
+          }
+        }
+      }
+    },
+    "Soon" : {
+      "comment" : "Compact reset time when a limit resets in under a minute",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleich"
+          }
+        }
+      }
+    },
+    "The request timed out" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitüberschreitung"
+          }
+        }
+      }
+    },
+    "This Week" : {
+      "comment" : "Usage of the current week",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "comment" : "Usage of the current day",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        }
+      }
+    },
+    "Tokens per Minute" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tokens pro Minute"
+          }
+        }
+      }
+    },
+    "Tokens/min" : {
+      "comment" : "Short label for tokens per minute",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tokens/Min."
+          }
+        }
+      }
+    },
+    "Week" : {
+      "comment" : "Short label for the current week",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
