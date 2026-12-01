@@ -37,7 +37,7 @@ AI Limits is a native SwiftUI app and WidgetKit companion for iPhone, iPad, and 
 AI Limits is designed with strict on-device privacy:
 
 - **Zero Developer Servers &amp; Zero Tracking:** No backend infrastructure, no user accounts, no third-party analytics or ad SDKs (`NSPrivacyTracking = false`).
-- **In-App Sign-In &amp; Keychain Storage:** You sign in directly on each provider's official web page via `WKWebView`. Only cookies belonging to that provider's domains are saved in the Apple Data Protection Keychain (`kSecAttrAccessibleAfterFirstUnlock`), shared exclusively between the app and widget extension via the App Group (`group.com.oleksandrchernysh.ailimits`).
+- **In-App Sign-In &amp; On-Device Session Storage:** You sign in directly on each provider's official web page via `WKWebView`. Session cookies are kept locally on-device in the persistent WebKit data store (`WKWebsiteDataStore.default()`) and provider-domain cookies are copied to the Apple Data Protection Keychain (`kSecAttrAccessibleAfterFirstUnlock`), shared exclusively between the app and widget extension via the App Group (`group.com.oleksandrchernysh.ailimits`).
 - **Local On-Device Cache:** App settings are stored in `UserDefaults` and the latest fetched snapshot is cached locally in `limits-snapshot.json` inside the App Group container.
 - **Direct Provider Requests:** HTTPS requests go directly from your device to `claude.ai`, `gemini.google.com`, and `aicode.clients6.google.com` / `antigravity.google.com`.
 - **Instant Sign-Out:** Signing out of a provider in Settings deletes its Keychain session and removes matching `WKWebsiteDataStore` website data.

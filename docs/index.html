@@ -1061,8 +1061,8 @@
         <div class="privacy-panel">
           <div class="privacy-grid">
             <div class="privacy-item">
-              <h3>Keychain-Only Sessions</h3>
-              <p>Provider session cookies are encrypted on your device in the Apple Data Protection Keychain and shared solely with the widget extension via an App Group.</p>
+              <h3>On-Device Session Storage</h3>
+              <p>Provider session cookies stay locally on your device in the in-app browser's WebKit data store and are copied into the encrypted Apple Data Protection Keychain so the widget extension can refresh via an App Group.</p>
             </div>
             <div class="privacy-item">
               <h3>Direct Provider Requests</h3>
@@ -1136,7 +1136,7 @@
 
           <details class="faq-item">
             <summary>Does AI Limits send my data anywhere?</summary>
-            <p>No. There are no developer servers, analytics SDKs, or tracking. Requests go directly from your device to the AI provider you signed in to (<code>claude.ai</code>, <code>gemini.google.com</code>, or <code>aicode.clients6.google.com</code>), and your session cookies stay inside your device's Apple Keychain. If you submit crash logs or screenshots through TestFlight, those are handled by Apple under TestFlight's standard privacy terms.</p>
+            <p>No. There are no developer servers, analytics SDKs, or tracking. Requests go directly from your device to the AI provider you signed in to (<code>claude.ai</code>, <code>gemini.google.com</code>, or <code>aicode.clients6.google.com</code>), and your session cookies stay on your device in the in-app browser's local WebKit data store and Apple Keychain. If you submit crash logs or screenshots through TestFlight, those are handled by Apple under TestFlight's standard privacy terms.</p>
           </details>
 
           <details class="faq-item">
