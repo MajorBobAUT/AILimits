@@ -440,7 +440,7 @@
         </li>
         <li>
           <span class="check-dot" aria-hidden="true">&#10003;</span>
-          <span><strong>Zero tracking</strong> — no analytics, no ad SDKs, and <code>NSPrivacyTracking = false</code>.</span>
+          <span><strong>Zero tracking</strong> — no analytics, no ad SDKs, and no cross-app or cross-site tracking.</span>
         </li>
         <li>
           <span class="check-dot" aria-hidden="true">&#10003;</span>
@@ -457,7 +457,7 @@
       <section class="card" id="no-data-collection">
         <h2>1. No Developer Servers &amp; Zero Data Collection</h2>
         <p>AI Limits operates entirely on your iPhone, iPad, or Mac. The developer does not operate any backend servers, proxy services, or user databases for AI Limits.</p>
-        <p>The app collects no personal information, requires no developer account, includes no third-party analytics or crash-reporting SDKs, includes no advertising frameworks, and does not track you across apps or websites (<code>NSPrivacyTracking = false</code>).</p>
+        <p>The app collects no personal information, requires no developer account, includes no third-party analytics or crash-reporting SDKs, includes no advertising frameworks, and does not track you across apps or websites.</p>
       </section>
 
       <section class="card" id="sign-in-and-storage">
@@ -472,7 +472,7 @@
 
       <section class="card" id="direct-connections">
         <h2>3. Direct Connections Only</h2>
-        <p>AI Limits sends HTTPS requests directly from your device only to the AI providers you explicitly sign in to:</p>
+        <p>AI Limits sends HTTPS requests directly from your device to the endpoints of the AI providers you explicitly sign in to:</p>
         <ul class="endpoint-list">
           <li>
             <span class="endpoint-name">Claude</span>
@@ -484,13 +484,14 @@
           </li>
           <li>
             <span class="endpoint-name">Antigravity</span>
-            <span class="endpoint-hosts"><code>accounts.google.com</code> &middot; <code>antigravity.google.com</code> &middot; <code>aicode.clients6.google.com</code></span>
+            <span class="endpoint-hosts"><code>accounts.google.com</code> &middot; <code>myaccount.google.com</code> &middot; <code>antigravity.google.com</code> &middot; <code>aicode.clients6.google.com</code></span>
           </li>
           <li>
             <span class="endpoint-name">ChatGPT (Coming Soon)</span>
             <span class="endpoint-hosts"><code>chatgpt.com</code> &middot; <code>openai.com</code> (contacted only if you sign in)</span>
           </li>
         </ul>
+        <p>During sign-in inside the in-app WebView, provider login and usage pages may also redirect to or load subresources (such as scripts, fonts, identity checks, or anti-bot assets) from additional hosts chosen by that provider.</p>
         <p>Your credentials, session cookies, and usage summaries are never sent to the developer or any intermediary server. Any requests made to a provider you sign in to are governed by that provider's own privacy policy and terms of service.</p>
       </section>
 
