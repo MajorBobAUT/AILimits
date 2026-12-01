@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy Policy — AI Limits</title>
+  <meta name="description" content="Privacy Policy for AI Limits: zero developer servers, zero tracking, on-device session storage in WebKit and Apple Keychain, and direct connections to your chosen AI providers.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232893ff'/%3E%3Cstop offset='100%25' stop-color='%230848db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='11' y='16' width='42' height='8' rx='4' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='11' y='16' width='32' height='8' rx='4' fill='%23ffffff'/%3E%3Crect x='11' y='28' width='42' height='8' rx='4' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='11' y='28' width='19' height='8' rx='4' fill='%23ffffff'/%3E%3Crect x='11' y='40' width='42' height='8' rx='4' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='11' y='40' width='26' height='8' rx='4' fill='%23ffffff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-alt: #fbfbfd;
+      --surface-tinted: rgba(0, 113, 227, 0.06);
+      --nav-bg: rgba(245, 245, 247, 0.8);
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --green: #1e8e3e;
+      --green-bg: rgba(40, 205, 65, 0.12);
+      --code-bg: rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --surface: #1c1c1e;
+        --surface-alt: #141416;
+        --surface-tinted: rgba(41, 151, 255, 0.11);
+        --nav-bg: rgba(18, 18, 20, 0.78);
+        --text: #f5f5f7;
+        --text-secondary: #a1a1a6;
+        --border: rgba(255, 255, 255, 0.11);
+        --border-strong: rgba(255, 255, 255, 0.2);
+        --accent: #2997ff;
+        --accent-hover: #4aa8ff;
+        --green: #32d74b;
+        --green-bg: rgba(50, 215, 75, 0.14);
+        --code-bg: rgba(255, 255, 255, 0.09);
+        --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 0.16em 0.42em;
+      border-radius: 6px;
+      overflow-wrap: break-word;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--nav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      box-shadow: 0 2px 6px rgba(8, 72, 219, 0.28);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-links .back-pill {
+      color: var(--accent);
+      background: var(--surface-tinted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .nav-links .back-pill:hover {
+      color: var(--accent-hover);
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 24px 72px;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 5vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.028em;
+      font-weight: 700;
+    }
+
+    .meta {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin: 28px 0 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .summary-grid li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .check-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .policy-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+    }
+
+    section.card h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    section.card p {
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    section.card p:last-child {
+      margin-bottom: 0;
+    }
+
+    section.card ul {
+      margin: 10px 0 12px;
+      padding-left: 20px;
+    }
+
+    section.card ul:last-child {
+      margin-bottom: 0;
+    }
+
+    section.card li {
+      margin-bottom: 8px;
+    }
+
+    section.card li:last-child {
+      margin-bottom: 0;
+    }
+
+    .endpoint-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .endpoint-list li {
+      margin: 0;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+      font-size: 14.5px;
+    }
+
+    .endpoint-list li:last-child {
+      border-bottom: none;
+    }
+
+    .endpoint-name {
+      font-weight: 600;
+    }
+
+    .endpoint-hosts {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    .note {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+
+    @media (max-width: 640px) {
+      code {
+        font-size: 0.78em;
+      }
+
+      .nav-inner {
+        padding: 12px 16px;
+      }
+
+      .nav-links .hide-mobile {
+        display: none;
+      }
+
+      main {
+        padding: 32px 16px 56px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      section.card {
+        padding: 22px 20px;
+      }
+
+      footer {
+        padding: 20px 16px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-icon-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2893ff"/>
+              <stop offset="100%" stop-color="#0848db"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#nav-icon-grad)"/>
+          <rect x="11" y="16" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="11" y="16" width="32" height="8" rx="4" fill="#ffffff"/>
+          <rect x="11" y="28" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="11" y="28" width="19" height="8" rx="4" fill="#ffffff"/>
+          <rect x="11" y="40" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="11" y="40" width="26" height="8" rx="4" fill="#ffffff"/>
+        </svg>
+        <span>AI Limits</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="back-pill" href="./">&larr; Back to AI Limits</a>
+        <a class="hide-mobile" href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div class="eyebrow">Privacy by Design</div>
+      <h1>Privacy Policy</h1>
+      <p class="meta">Last updated: December 2026</p>
+      <p class="lead">AI Limits is built to show your AI subscription quotas without collecting your data. Everything stays on your device and communicates directly with the providers you choose.</p>
+    </div>
+
+    <div class="summary-card" aria-label="Privacy Summary">
+      <h2>At a Glance</h2>
+      <ul class="summary-grid">
+        <li>
+          <span class="check-dot" aria-hidden="true">&#10003;</span>
+          <span><strong>Zero developer servers</strong> — no backend collects, proxies, or stores your information.</span>
+        </li>
+        <li>
+          <span class="check-dot" aria-hidden="true">&#10003;</span>
+          <span><strong>Zero tracking</strong> — no analytics, no ad SDKs, and no cross-app or cross-site tracking.</span>
+        </li>
+        <li>
+          <span class="check-dot" aria-hidden="true">&#10003;</span>
+          <span><strong>On-device sessions</strong> — provider cookies stay in the in-app browser's local WebKit data store and are copied to Apple Keychain on your device.</span>
+        </li>
+        <li>
+          <span class="check-dot" aria-hidden="true">&#10003;</span>
+          <span><strong>Instant deletion</strong> — signing out immediately wipes stored Keychain and WebView data.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="policy-sections">
+      <section class="card" id="no-data-collection">
+        <h2>1. No Developer Servers &amp; Zero Data Collection</h2>
+        <p>AI Limits operates entirely on your iPhone, iPad, or Mac. The developer does not operate any backend servers, proxy services, or user databases for AI Limits.</p>
+        <p>The app collects no personal information, requires no developer account, includes no third-party analytics or crash-reporting SDKs, includes no advertising frameworks, and does not track you across apps or websites.</p>
+      </section>
+
+      <section class="card" id="sign-in-and-storage">
+        <h2>2. How Sign-In &amp; On-Device Storage Work</h2>
+        <p>When you sign in to a supported AI provider in Settings, AI Limits opens that provider's official login page inside an in-app browser (<code>WKWebView</code>). You enter your credentials directly with the provider; AI Limits never reads, intercepts, or stores your password.</p>
+        <ul>
+          <li><strong>WebKit &amp; Keychain Session Storage:</strong> After sign-in, session cookies remain locally on your device in the in-app browser's persistent WebKit data store (<code>WKWebsiteDataStore.default()</code>) so sessions can stay synced across refreshes, and cookies belonging to that provider's own domains are copied into the encrypted Apple Data Protection Keychain (with <code>kSecAttrAccessibleAfterFirstUnlock</code> so your widgets can refresh in the background). Rotating session cookies issued by providers (such as Google) are also synced and updated locally in the Keychain. Neither store is sent to the developer, though Apple's encrypted device backups or device-to-device transfers may include Keychain items unless you sign out first.</li>
+          <li><strong>Shared App Group Container:</strong> To keep the app and its Home Screen / Desktop widgets in sync, AI Limits shares Keychain access and the local App Group container <code>group.com.oleksandrchernysh.ailimits</code> exclusively between the app and its widget extension on your device.</li>
+          <li><strong>Local Preferences &amp; Cached Quota Snapshot:</strong> Non-secret preferences (which providers are signed in and whether Demo Mode is enabled) are saved locally in <code>UserDefaults</code>. Your latest fetched usage summary (percentages, reset times, fetch timestamp, and any status error) is cached locally on-device in <code>limits-snapshot.json</code> inside the App Group container.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="direct-connections">
+        <h2>3. Direct Connections Only</h2>
+        <p>AI Limits sends HTTPS requests directly from your device to the endpoints of the AI providers you explicitly sign in to:</p>
+        <ul class="endpoint-list">
+          <li>
+            <span class="endpoint-name">Claude</span>
+            <span class="endpoint-hosts"><code>claude.ai</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Google Gemini</span>
+            <span class="endpoint-hosts"><code>accounts.google.com</code> &middot; <code>gemini.google.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Antigravity</span>
+            <span class="endpoint-hosts"><code>accounts.google.com</code> &middot; <code>myaccount.google.com</code> &middot; <code>antigravity.google.com</code> &middot; <code>aicode.clients6.google.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">ChatGPT (Coming Soon)</span>
+            <span class="endpoint-hosts"><code>chatgpt.com</code> &middot; <code>openai.com</code> (contacted only if you sign in)</span>
+          </li>
+        </ul>
+        <p>During sign-in inside the in-app WebView, provider login and usage pages may also redirect to or load subresources (such as scripts, fonts, identity checks, or anti-bot assets) from additional hosts chosen by that provider.</p>
+        <p>Your credentials, session cookies, and usage summaries are never sent to the developer or any intermediary server. Any requests made to a provider you sign in to are governed by that provider's own privacy policy and terms of service.</p>
+      </section>
+
+      <section class="card" id="testflight">
+        <h2>4. TestFlight Diagnostics &amp; Voluntary Feedback</h2>
+        <p>If you install AI Limits through Apple TestFlight, Apple may collect crash logs, diagnostic metrics, and any screenshots or feedback comments you voluntarily submit inside the TestFlight app. That collection is handled by Apple under <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer">Apple's Privacy Policy</a>.</p>
+        <p>The developer only receives crash diagnostics or feedback that you choose to share through TestFlight or App Store Connect, and never receives your provider cookies, account credentials, or usage limits.</p>
+      </section>
+
+      <section class="card" id="deletion-and-control">
+        <h2>5. Data Deletion &amp; Your Controls</h2>
+        <ul>
+          <li><strong>Sign Out Anytime:</strong> Choosing <em>Sign Out</em> for any provider in Settings immediately deletes its stored session from the Apple Keychain and removes matching website data (cookies, caches, and site storage) from the in-app <code>WKWebView</code> data store.</li>
+          <li><strong>Demo Mode:</strong> When Demo Mode is active, AI Limits generates sample quota data locally on your device and makes no network requests.</li>
+          <li><strong>Uninstalling the App:</strong> Deleting AI Limits from your device removes the app, its widget extension, local settings, and cached usage snapshot in the App Group container. If you want to ensure Keychain items are cleared immediately, sign out of connected providers in Settings before uninstalling.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="disclaimer">
+        <h2>6. Independent App Disclaimer</h2>
+        <p>AI Limits is an independent project created by Oleksandr Chernysh. It is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, or Google.</p>
+      </section>
+
+      <section class="card" id="changes">
+        <h2>7. Changes to This Policy</h2>
+        <p>If AI Limits introduces new providers or changes how data is handled on-device, this Privacy Policy will be updated on this page with a revised "Last updated" date.</p>
+      </section>
+
+      <section class="card" id="contact">
+        <h2>8. Contact &amp; Privacy Questions</h2>
+        <p>If you have questions about this Privacy Policy or want to report a privacy or security concern, please open an issue on GitHub:</p>
+        <p><a href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">https://github.com/MajorBobAUT/AILimits/issues</a></p>
+        <p class="note">For your own security, never include session cookies, credentials, or private tokens in public GitHub issues.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>Independent project by Oleksandr Chernysh. Not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, or Google.</div>
+    <div class="footer-links">
+      <a href="./">&larr; Back to AI Limits</a>
+      <a href="https://github.com/MajorBobAUT/AILimits" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      <a href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">Support &amp; Issues</a>
+    </div>
+  </footer>
+</body>
+</html>
