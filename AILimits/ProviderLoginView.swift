@@ -54,6 +54,8 @@ struct ProviderLoginView: View {
     @State private var isSignedIn = false
     @State private var phase: Phase = .signingIn
     @State private var automationRunID = 0
+    @State private var finishTask: Task<Void, Never>?
+    @State private var hasCompleted = false
 
     init(
         provider: ProviderID,
@@ -79,6 +81,8 @@ struct ProviderLoginView: View {
         decider.page = page
         _page = State(initialValue: page)
     }
+
+    private var isFinishingManually: Bool { finishTask != nil }
 
     private var showsDoneButton: Bool {
         isSignedIn && (discoversRequests || phase == .manualFallback)
@@ -117,12 +121,16 @@ struct ProviderLoginView: View {
             guard automationRunID > 0 else { return }
             await automateUsageCapture()
         }
+        .onDisappear {
+            finishTask?.cancel()
+            finishTask = nil
+        }
         .sensoryFeedback(.success, trigger: phase) { _, newPhase in newPhase == .succeeded }
     }
 
     private var header: some View {
         HStack(spacing: 12) {
-            Button("Cancel", systemImage: "xmark") { dismiss() }
+            Button("Cancel", systemImage: "xmark") { cancel() }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.circle)
@@ -132,7 +140,7 @@ struct ProviderLoginView: View {
                 ProviderIcon(provider: provider, size: 22)
                 Text(provider.displayName)
                     .font(.headline)
-                if page.isLoading && !phase.blocksInteraction {
+                if (page.isLoading || isFinishingManually) && !phase.blocksInteraction {
                     ProgressView()
                         .controlSize(.small)
                 }
@@ -144,7 +152,7 @@ struct ProviderLoginView: View {
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
                 .opacity(showsDoneButton ? 1 : 0)
-                .disabled(!showsDoneButton)
+                .disabled(!showsDoneButton || isFinishingManually)
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
@@ -203,6 +211,7 @@ struct ProviderLoginView: View {
             .font(.footnote.weight(.semibold))
             .buttonStyle(.borderedProminent)
             .controlSize(.small)
+            .disabled(isFinishingManually)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -315,9 +324,12 @@ struct ProviderLoginView: View {
         while !Task.isCancelled && phase == .manualFallback {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled && phase == .manualFallback else { return }
+            guard !isFinishingManually, !hasCompleted else { continue }
             let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+            guard !Task.isCancelled && phase == .manualFallback, !isFinishingManually, !hasCompleted else { return }
             SessionStore.save(cookies, for: provider)
             if case .loaded(let limits) = await tryReadLimits() {
+                guard !Task.isCancelled && phase == .manualFallback, !isFinishingManually, !hasCompleted else { return }
                 await completeSignIn(with: limits)
                 return
             }
@@ -365,10 +377,21 @@ struct ProviderLoginView: View {
         }
     }
 
+    private func cancel() {
+        finishTask?.cancel()
+        finishTask = nil
+        dismiss()
+    }
+
     private func completeSignIn(with limits: ProviderLimits?) async {
+        guard !Task.isCancelled, !hasCompleted else { return }
         // Store the final cookie set (sites often refresh cookies right after loading the usage page).
         let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+        guard !Task.isCancelled, !hasCompleted else { return }
         SessionStore.save(cookies, for: provider)
+        hasCompleted = true
+        finishTask?.cancel()
+        finishTask = nil
         phase = .succeeded
         try? await Task.sleep(for: .milliseconds(450))
         guard !Task.isCancelled else { return }
@@ -377,14 +400,23 @@ struct ProviderLoginView: View {
     }
 
     private func finishManually() {
-        Task {
+        guard finishTask == nil, !hasCompleted else { return }
+        finishTask = Task {
+            defer {
+                if !Task.isCancelled {
+                    finishTask = nil
+                }
+            }
             let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+            guard !Task.isCancelled, !hasCompleted else { return }
             SessionStore.save(cookies, for: provider)
             let limits: ProviderLimits? = if case .loaded(let fetched) = await tryReadLimits() {
                 fetched
             } else {
                 nil
             }
+            guard !Task.isCancelled, !hasCompleted else { return }
+            hasCompleted = true
             onSignedIn(limits)
             dismiss()
         }
