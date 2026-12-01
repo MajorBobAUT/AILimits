@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AI Limits — See your AI subscription limits at a glance</title>
+  <meta name="description" content="Public TestFlight beta for AI Limits: track Claude, Google Gemini, and Antigravity session and weekly quotas on iPhone, iPad, and Mac with Home Screen widgets and strict on-device privacy.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232893ff'/%3E%3Cstop offset='100%25' stop-color='%230848db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='11' y='16' width='42' height='8' rx='4' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='11' y='16' width='32' height='8' rx='4' fill='%23ffffff'/%3E%3Crect x='11' y='28' width='42' height='8' rx='4' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='11' y='28' width='19' height='8' rx='4' fill='%23ffffff'/%3E%3Crect x='11' y='40' width='42' height='8' rx='4' fill='%23ffffff' fill-opacity='0.28'/%3E%3Crect x='11' y='40' width='26' height='8' rx='4' fill='%23ffffff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-elevated: #ffffff;
+      --surface-subtle: #efeff4;
+      --nav-bg: rgba(245, 245, 247, 0.8);
+      --glass: rgba(255, 255, 255, 0.72);
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --accent-soft: rgba(0, 113, 227, 0.1);
+      --green: #1e8e3e;
+      --green-bar: #28cd41;
+      --green-soft: rgba(40, 205, 65, 0.14);
+      --orange: #c96800;
+      --orange-bar: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.15);
+      --red: #d70015;
+      --red-bar: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.15);
+      --claude: #d97857;
+      --gemini: #007aff;
+      --antigravity: #5856d6;
+      --chatgpt: #0d9488;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.08);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --surface: #1c1c1e;
+        --surface-elevated: #242427;
+        --surface-subtle: #2c2c2e;
+        --nav-bg: rgba(16, 16, 18, 0.78);
+        --glass: rgba(44, 44, 46, 0.76);
+        --text: #f5f5f7;
+        --text-secondary: #a1a1a6;
+        --border: rgba(255, 255, 255, 0.11);
+        --border-strong: rgba(255, 255, 255, 0.2);
+        --accent: #2997ff;
+        --accent-hover: #4aa8ff;
+        --accent-soft: rgba(41, 151, 255, 0.16);
+        --green: #32d74b;
+        --green-bar: #30d158;
+        --green-soft: rgba(48, 209, 88, 0.16);
+        --orange: #ff9f0a;
+        --orange-bar: #ff9f0a;
+        --orange-soft: rgba(255, 159, 10, 0.18);
+        --red: #ff453a;
+        --red-bar: #ff453a;
+        --red-soft: rgba(255, 69, 58, 0.18);
+        --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-subtle);
+      padding: 0.15em 0.42em;
+      border-radius: 6px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 650;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand svg {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(8, 72, 219, 0.28);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-links .nav-cta {
+      color: #ffffff;
+      background: var(--accent);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .nav-links .nav-cta:hover {
+      color: #ffffff;
+      background: var(--accent-hover);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 44px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .beta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      margin-bottom: 18px;
+    }
+
+    .beta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(36px, 5vw, 52px);
+      line-height: 1.07;
+      letter-spacing: -0.032em;
+      font-weight: 700;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 26px;
+      font-size: 18.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 540px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    .platform-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .platform-pills span {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    /* App Mockup */
+    .device-frame {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 32px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .device-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 2px 4px 0;
+    }
+
+    .device-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .device-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .device-gear {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .mock-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mock-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mock-provider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      font-size: 15px;
+    }
+
+    .mock-glyph {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .mock-pill {
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-orange {
+      color: var(--orange);
+      background: var(--orange-soft);
+    }
+
+    .pill-red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .mock-window {
+      margin-top: 10px;
+    }
+
+    .mock-window-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .mock-window-label {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .mock-window-val {
+      font-weight: 650;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .val-orange {
+      color: var(--orange);
+    }
+
+    .val-red {
+      color: var(--red);
+    }
+
+    .bar-track {
+      height: 7px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .bar-green {
+      background: var(--green-bar);
+    }
+
+    .bar-orange {
+      background: var(--orange-bar);
+    }
+
+    .bar-red {
+      background: var(--red-bar);
+    }
+
+    .mock-reset {
+      margin-top: 5px;
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mock-glass-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mock-glass-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .glass-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glass-pill.active {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .glass-count {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      font-size: 11px;
+    }
+
+    .glass-refresh {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+    }
+
+    /* Sections */
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      margin-bottom: 26px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.6vw, 34px);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 17px;
+      max-width: 650px;
+    }
+
+    /* Grids */
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .provider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-tag {
+      font-size: 11.5px;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-live {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .tag-soon {
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .provider-plan {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: -6px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .feature-strip {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini-feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .mini-feature strong {
+      display: block;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    .mini-feature span {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: block;
+    }
+
+    /* Privacy */
+    .privacy-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 28px;
+      margin-bottom: 24px;
+    }
+
+    .privacy-item h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .privacy-item p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .privacy-footer {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14.5px;
+    }
+
+    /* Beta & Support */
+    .beta-callout {
+      background: linear-gradient(135deg, rgba(0, 113, 227, 0.1), rgba(88, 86, 214, 0.09));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 28px 30px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .beta-callout h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .beta-callout p {
+      margin: 0;
+      color: var(--text-secondary);
+      max-width: 580px;
+      font-size: 15px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 650;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "\2212";
+    }
+
+    details.faq-item p {
+      margin: 12px 0 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 28px;
+      padding: 28px 0 56px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .provider-grid,
+      .feature-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container,
+      .nav-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .nav-links .hide-mobile {
+        display: none;
+      }
+
+      .hero {
+        padding: 36px 0 28px;
+      }
+
+      .section {
+        padding: 32px 0;
+      }
+
+      .provider-grid,
+      .feature-strip,
+      .privacy-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .privacy-panel,
+      .beta-callout {
+        padding: 22px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-icon-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2893ff"/>
+              <stop offset="100%" stop-color="#0848db"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#nav-icon-grad)"/>
+          <rect x="11" y="16" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="11" y="16" width="32" height="8" rx="4" fill="#ffffff"/>
+          <rect x="11" y="28" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="11" y="28" width="19" height="8" rx="4" fill="#ffffff"/>
+          <rect x="11" y="40" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="11" y="40" width="26" height="8" rx="4" fill="#ffffff"/>
+        </svg>
+        <span>AI Limits</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="hide-mobile" href="#providers">Providers</a>
+        <a class="hide-mobile" href="#privacy">Privacy</a>
+        <a class="hide-mobile" href="#faq">FAQ</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a class="nav-cta" href="#beta">Join Beta</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="beta-badge">
+            <span class="beta-dot" aria-hidden="true"></span>
+            <span>Public TestFlight Beta</span>
+          </div>
+          <h1>See your AI subscription limits at a glance.</h1>
+          <p class="hero-subtitle">Track rolling session and weekly quotas, live reset countdowns, and Home Screen widgets across your AI subscriptions — natively on iPhone, iPad, and Mac in English and German.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#beta">Join the TestFlight Beta</a>
+            <a class="btn btn-secondary" href="./privacy.html">Read Privacy Policy</a>
+          </div>
+          <div class="platform-pills" aria-label="Supported platforms and languages">
+            <span>iOS 26 &middot; iPadOS 26 &middot; macOS 26</span>
+            <span>Home Screen &amp; Desktop Widgets</span>
+            <span>English &amp; Deutsch</span>
+          </div>
+        </div>
+
+        <div class="device-frame" aria-label="AI Limits dashboard preview">
+          <div class="device-header">
+            <div>
+              <div class="device-title">AI Limits</div>
+              <div class="device-subtitle">Demo &middot; Last updated 14:32</div>
+            </div>
+            <div class="device-gear" aria-hidden="true">&#9881;</div>
+          </div>
+
+          <div class="mock-cards">
+            <article class="mock-card">
+              <div class="mock-card-head">
+                <div class="mock-provider">
+                  <span class="mock-glyph" style="background: var(--claude);" aria-hidden="true">&#10035;</span>
+                  <span>Claude</span>
+                </div>
+                <span class="mock-pill pill-orange">22% left</span>
+              </div>
+              <div class="mock-window">
+                <div class="mock-window-row">
+                  <span class="mock-window-label">Current Session</span>
+                  <span class="mock-window-val">58% left</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-green" style="width: 58%;"></div></div>
+                <div class="mock-reset">Resets in 2 hr, 13 min</div>
+              </div>
+              <div class="mock-window">
+                <div class="mock-window-row">
+                  <span class="mock-window-label">This Week</span>
+                  <span class="mock-window-val val-orange">22% left</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-orange" style="width: 22%;"></div></div>
+                <div class="mock-reset">Resets Mon, 01:00</div>
+              </div>
+            </article>
+
+            <article class="mock-card">
+              <div class="mock-card-head">
+                <div class="mock-provider">
+                  <span class="mock-glyph" style="background: var(--gemini);" aria-hidden="true">&#10022;</span>
+                  <span>Gemini</span>
+                </div>
+                <span class="mock-pill pill-red">8% left</span>
+              </div>
+              <div class="mock-window">
+                <div class="mock-window-row">
+                  <span class="mock-window-label">Current Session</span>
+                  <span class="mock-window-val">84% left</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-green" style="width: 84%;"></div></div>
+                <div class="mock-reset">Resets in 4 hr, 5 min</div>
+              </div>
+              <div class="mock-window">
+                <div class="mock-window-row">
+                  <span class="mock-window-label">This Week</span>
+                  <span class="mock-window-val val-red">8% left</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-red" style="width: 8%;"></div></div>
+                <div class="mock-reset">Resets Wed, 09:00</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="mock-glass-bar" aria-hidden="true">
+            <div class="mock-glass-pills">
+              <span class="glass-pill active">All</span>
+              <span class="glass-pill">Critical <span class="glass-count">2</span></span>
+            </div>
+            <span class="glass-refresh">&#8635;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="providers">
+      <div class="container">
+        <div class="section-head">
+          <h2>Supported Providers</h2>
+          <p>Sign in once inside the app to check remaining capacity across your active AI subscriptions in one native dashboard.</p>
+        </div>
+
+        <div class="provider-grid">
+          <article class="card">
+            <div class="provider-top">
+              <span class="mock-glyph" style="background: var(--claude);" aria-hidden="true">&#10035;</span>
+              <span class="status-tag tag-live">Supported</span>
+            </div>
+            <h3>Claude</h3>
+            <div class="provider-plan">Claude Pro &amp; Max</div>
+            <p>Shows remaining percentage and reset countdowns for both the rolling 5-hour session window and 7-day weekly limit.</p>
+          </article>
+
+          <article class="card">
+            <div class="provider-top">
+              <span class="mock-glyph" style="background: var(--gemini);" aria-hidden="true">&#10022;</span>
+              <span class="status-tag tag-live">Supported</span>
+            </div>
+            <h3>Google Gemini</h3>
+            <div class="provider-plan">Google AI Pro</div>
+            <p>Tracks your 5-hour session and weekly usage pools directly from your Gemini account with live reset timestamps.</p>
+          </article>
+
+          <article class="card">
+            <div class="provider-top">
+              <span class="mock-glyph" style="background: var(--antigravity);" aria-hidden="true">&#9883;</span>
+              <span class="status-tag tag-live">Supported</span>
+            </div>
+            <h3>Antigravity</h3>
+            <div class="provider-plan">Google Antigravity</div>
+            <p>Displays 5-hour and weekly quota windows grouped by model family, such as Gemini and Claude &amp; GPT.</p>
+          </article>
+
+          <article class="card">
+            <div class="provider-top">
+              <span class="mock-glyph" style="background: var(--chatgpt);" aria-hidden="true">&#9673;</span>
+              <span class="status-tag tag-soon">Coming Soon</span>
+            </div>
+            <h3>ChatGPT</h3>
+            <div class="provider-plan">OpenAI Subscription</div>
+            <p>Sign-in session support is prepared in Settings; live subscription usage tracking is planned for a future beta update.</p>
+          </article>
+        </div>
+
+        <div class="feature-strip">
+          <div class="mini-feature">
+            <strong>Small &amp; Medium Widgets</strong>
+            <span>Watch your tightest limit or compare two providers with interactive one-tap refresh.</span>
+          </div>
+          <div class="mini-feature">
+            <strong>Traffic-Light Clarity</strong>
+            <span>Remaining bars shift cleanly from green to orange at 75% used and red at 90% used.</span>
+          </div>
+          <div class="mini-feature">
+            <strong>Demo Mode Included</strong>
+            <span>Explore realistic sample quotas right after launch — no account required.</span>
+          </div>
+          <div class="mini-feature">
+            <strong>Liquid Glass Controls</strong>
+            <span>Switch between All and Critical providers or refresh immediately across iOS and Mac.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <h2>Privacy by Design</h2>
+          <p>AI Limits was designed so your provider credentials and usage history never touch a third-party server.</p>
+        </div>
+
+        <div class="privacy-panel">
+          <div class="privacy-grid">
+            <div class="privacy-item">
+              <h3>Keychain-Only Sessions</h3>
+              <p>Provider session cookies are encrypted on your device in the Apple Data Protection Keychain and shared solely with the widget extension via an App Group.</p>
+            </div>
+            <div class="privacy-item">
+              <h3>Direct Provider Requests</h3>
+              <p>Your device talks directly over HTTPS to the providers you sign in to — never through a developer backend or proxy server.</p>
+            </div>
+            <div class="privacy-item">
+              <h3>Zero Servers, Zero Tracking</h3>
+              <p>No developer accounts, no analytics SDKs, no ads, and no cross-app tracking (<code>NSPrivacyTracking = false</code>).</p>
+            </div>
+            <div class="privacy-item">
+              <h3>One-Tap Sign Out</h3>
+              <p>Signing out of a provider in Settings immediately erases its Keychain session and clears its in-app WebView website data.</p>
+            </div>
+          </div>
+
+          <div class="privacy-footer">
+            <span>Looking for full technical details for App Store &amp; TestFlight compliance?</span>
+            <a class="btn btn-secondary" href="./privacy.html">View Full Privacy Policy &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="beta">
+      <div class="container">
+        <div class="section-head">
+          <h2>Join the Beta &amp; Support</h2>
+          <p>Help test AI Limits on iPhone, iPad, and Mac during the public TestFlight beta.</p>
+        </div>
+
+        <div class="beta-callout" id="testflight">
+          <div>
+            <h3>Public TestFlight Enrollment</h3>
+            <p>Install Apple TestFlight on a device running iOS 26, iPadOS 26, or macOS 26. Once enabled in App Store Connect, the public invite link will appear right here.</p>
+          </div>
+          <!-- TESTFLIGHT_PUBLIC_LINK: Replace href and link label once the TestFlight public link is enabled in App Store Connect -->
+          <a class="btn btn-primary" href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">TestFlight Link Coming Soon &middot; Follow Updates</a>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card">
+            <span class="step-num">1</span>
+            <h3>Install TestFlight</h3>
+            <p>Download Apple's TestFlight app from the App Store on iPhone, iPad, or Mac (requires OS 26 or later) and open the invite link once published.</p>
+          </article>
+          <article class="card">
+            <span class="step-num">2</span>
+            <h3>Try Demo Mode or Sign In</h3>
+            <p>Test the dashboard and widgets immediately with Demo Mode, or open Settings to sign in to Claude, Google Gemini, or Antigravity.</p>
+          </article>
+          <article class="card">
+            <span class="step-num">3</span>
+            <h3>Send Feedback</h3>
+            <p>Send screenshots and crash notes directly in TestFlight, or file bug reports and feature ideas on <a href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Why does AI Limits ask me to sign in?</summary>
+            <p>Consumer AI subscriptions like Claude Pro/Max, Google AI Pro (Gemini), and Antigravity do not offer public personal API keys for checking subscription quota windows. Signing in inside the in-app WebView lets your device read the same usage summary your account sees on the provider's settings page.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does AI Limits send my data anywhere?</summary>
+            <p>No. There are no developer servers, analytics SDKs, or tracking. Requests go directly from your device to the AI provider you signed in to (<code>claude.ai</code>, <code>gemini.google.com</code>, or <code>aicode.clients6.google.com</code>), and your session cookies stay inside your device's Apple Keychain. If you submit crash logs or screenshots through TestFlight, those are handled by Apple under TestFlight's standard privacy terms.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What happens if a provider changes their page?</summary>
+            <p>Because subscription quota views rely on each provider's web endpoints, an upstream update by a provider can temporarily prevent AI Limits from reading fresh numbers. When that happens, AI Limits keeps your last known local snapshot visible with a warning badge until an app update restores compatibility. Please report any broken provider on <a href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I reset or sign out?</summary>
+            <p>Open Settings in AI Limits and tap <strong>Sign Out</strong> next to any provider. The app immediately deletes that provider's Keychain session and removes its website data from the in-app browser. Signing out of all providers automatically switches the dashboard back to Demo Mode.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Can I try the app without signing in to an account?</summary>
+            <p>Yes. Demo Mode is enabled by default on first launch and displays realistic sample data so you can explore the dashboard, Critical filter, and Home Screen widgets without signing in.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>AI Limits is an independent project by Oleksandr Chernysh and is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, or Google.</div>
+      <div class="footer-links">
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="https://github.com/MajorBobAUT/AILimits" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">GitHub Issues &amp; Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
