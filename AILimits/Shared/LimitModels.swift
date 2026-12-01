@@ -246,6 +246,14 @@ nonisolated enum ProviderID: String, Codable, Sendable, CaseIterable, Identifiab
         case .antigravity: .indigo
         }
     }
+
+    /// Whether live usage reading is implemented for this provider.
+    var isUsageSupported: Bool {
+        switch self {
+        case .claude, .gemini, .antigravity: true
+        case .chatGPT: false
+        }
+    }
 }
 
 /// The values returned by one `AIProviderClient`.

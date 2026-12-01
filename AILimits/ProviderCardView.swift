@@ -130,7 +130,7 @@ struct LimitWindowRow: View {
 }
 
 #Preview("Card – angemeldet, noch ohne Daten") {
-    ProviderCardView(result: LimitsSnapshot.previewSignedIn.results[1])
+    ProviderCardView(result: LimitsSnapshot.previewSignedIn.results.first { $0.error != nil } ?? LimitsSnapshot.previewSignedIn.results[0])
         .padding()
         .background(Color.groupedBackground)
 }

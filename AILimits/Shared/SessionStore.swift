@@ -38,9 +38,37 @@ extension ProviderID {
     nonisolated var sessionCookieNames: Set<String> {
         switch self {
         case .claude: ["sessionKey"]
-        case .chatGPT: ["__Secure-next-auth.session-token"]
+        case .chatGPT: ["__Secure-next-auth.session-token", "next-auth.session-token"]
         case .gemini: ["__Secure-1PSID"]
         case .antigravity: ["__Secure-1PSID"]
+        }
+    }
+
+    /// Returns `true` if `cookieName` identifies a signed-in session for this provider.
+    /// ChatGPT uses NextAuth, which splits large session JWTs into numbered chunks (`….0`, `….1`, …).
+    nonisolated func isSessionCookie(_ cookieName: String) -> Bool {
+        if sessionCookieNames.contains(cookieName) { return true }
+        guard self == .chatGPT else { return false }
+        return sessionCookieNames.contains { baseName in
+            let prefix = baseName + "."
+            guard cookieName.hasPrefix(prefix) else { return false }
+            let suffix = cookieName.dropFirst(prefix.count)
+            return !suffix.isEmpty && suffix.allSatisfy(\.isNumber)
+        }
+    }
+
+    /// Returns `true` if `domain` (with or without a leading dot) belongs to this provider.
+    nonisolated func matchesCookieDomain(_ domain: String) -> Bool {
+        let normalized = (domain.hasPrefix(".") ? String(domain.dropFirst()) : domain).lowercased()
+        return cookieDomains.contains { normalized == $0 || normalized.hasSuffix("." + $0) }
+    }
+
+    /// Returns `true` if `cookies` contains a non-expired session cookie on one of this provider's domains.
+    nonisolated func hasSessionCookie(in cookies: [HTTPCookie]) -> Bool {
+        cookies.contains { cookie in
+            isSessionCookie(cookie.name)
+                && matchesCookieDomain(cookie.domain)
+                && (cookie.expiresDate.map { $0 > .now } ?? true)
         }
     }
 }
@@ -69,7 +97,8 @@ nonisolated struct StoredCookie: Codable, Hashable, Sendable {
     var isExpired: Bool { expires.map { $0 < .now } ?? false }
 
     func matches(host: String) -> Bool {
-        let domain = domain.hasPrefix(".") ? String(domain.dropFirst()) : domain
+        let host = host.lowercased()
+        let domain = (domain.hasPrefix(".") ? String(domain.dropFirst()) : domain).lowercased()
         return host == domain || host.hasSuffix("." + domain)
     }
 }
@@ -78,11 +107,8 @@ nonisolated struct StoredCookie: Codable, Hashable, Sendable {
 nonisolated enum SessionStore {
     static func save(_ cookies: [HTTPCookie], for provider: ProviderID) {
         // Keep only cookies of the provider's own domains (e.g. ".claude.ai", "chatgpt.com").
-        let relevant = cookies.filter { cookie in
-            let cookieDomain = cookie.domain.hasPrefix(".") ? String(cookie.domain.dropFirst()) : cookie.domain
-            return provider.cookieDomains.contains { cookieDomain == $0 || cookieDomain.hasSuffix("." + $0) }
-        }
-        .map(StoredCookie.init)
+        let relevant = cookies.filter { provider.matchesCookieDomain($0.domain) }
+            .map(StoredCookie.init)
         guard let data = try? JSONEncoder().encode(relevant), let json = String(data: data, encoding: .utf8) else { return }
         KeychainStore.setToken(json, for: provider)
     }
@@ -94,8 +120,7 @@ nonisolated enum SessionStore {
     }
 
     static func hasSession(for provider: ProviderID) -> Bool {
-        let names = provider.sessionCookieNames
-        return cookies(for: provider).contains { names.contains($0.name) }
+        cookies(for: provider).contains { provider.isSessionCookie($0.name) }
     }
 
     /// Replaces the stored session with a fresh cookie set (e.g. from the in-app browser), keeping

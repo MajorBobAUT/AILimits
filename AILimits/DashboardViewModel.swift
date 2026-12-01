@@ -77,11 +77,27 @@ final class DashboardViewModel {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    /// Called after a successful sign-in. The first sign-in turns demo mode off.
-    func didSignIn(to provider: ProviderID) {
+    /// Called after a successful sign-in. The first sign-in turns demo mode off and stores
+    /// already-fetched limits (if available) so the card appears populated immediately.
+    func didSignIn(to provider: ProviderID, limits: ProviderLimits? = nil) {
         guard let index = settings.providers.firstIndex(where: { $0.provider == provider }) else { return }
         settings.providers[index].isLoggedIn = true
         settings.isDemoMode = false
+
+        if let limits {
+            var results = snapshot.isDemo ? [] : snapshot.results
+            let entry = ProviderResult(provider: provider, limits: limits, error: nil)
+            if let existing = results.firstIndex(where: { $0.provider == provider }) {
+                results[existing] = entry
+            } else {
+                results.append(entry)
+            }
+            let order = ProviderID.allCases
+            results.sort { (order.firstIndex(of: $0.provider) ?? 0) < (order.firstIndex(of: $1.provider) ?? 0) }
+            snapshot = LimitsSnapshot(results: results, updatedAt: .now, isDemo: false)
+            SharedStore.saveSnapshot(snapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     func signOut(of provider: ProviderID) async {
@@ -89,7 +105,12 @@ final class DashboardViewModel {
         guard let index = settings.providers.firstIndex(where: { $0.provider == provider }) else { return }
         settings.providers[index].isLoggedIn = false
         snapshot.results.removeAll { $0.provider == provider }
-        if !settings.hasAnyLogin { settings.isDemoMode = true }
+        if !settings.hasAnyLogin {
+            settings.isDemoMode = true
+            snapshot = .empty
+        }
+        SharedStore.saveSnapshot(snapshot)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Picks up snapshots written by the widget's refresh intent while the app was in the background.
