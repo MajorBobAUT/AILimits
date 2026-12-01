@@ -5,6 +5,7 @@ struct DashboardView: View {
     @Bindable var viewModel: DashboardViewModel
 
     @State private var isShowingSettings = false
+    @State private var signedInSuccessProvider: ProviderID?
     @State private var refreshTapCount = 0
     @Environment(\.scenePhase) private var scenePhase
     @Namespace private var glassNamespace
@@ -28,11 +29,27 @@ struct DashboardView: View {
             }
             .safeAreaInset(edge: .bottom) { floatingControls }
             .sheet(isPresented: $isShowingSettings) {
-                SettingsView(viewModel: viewModel)
+                SettingsView(viewModel: viewModel) { provider in
+                    isShowingSettings = false
+                    signedInSuccessProvider = provider
+                }
             }
+        }
+        .overlay(alignment: .top) {
+            if let provider = signedInSuccessProvider {
+                SignInSuccessToast(provider: provider)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(duration: 0.4), value: signedInSuccessProvider)
+        .task(id: signedInSuccessProvider) {
+            guard signedInSuccessProvider != nil else { return }
+            try? await Task.sleep(for: .seconds(3))
+            signedInSuccessProvider = nil
         }
         .sensoryFeedback(.impact(weight: .light), trigger: refreshTapCount)
         .sensoryFeedback(.success, trigger: viewModel.refreshCount)
+        .sensoryFeedback(.success, trigger: signedInSuccessProvider) { _, provider in provider != nil }
         .task {
             // Fetch on launch when there's no data yet or it's older than 5 minutes.
             if !viewModel.snapshot.hasData || Date.now.timeIntervalSince(viewModel.snapshot.updatedAt) > 300 {
@@ -165,6 +182,36 @@ struct DashboardView: View {
         .keyboardShortcut("r", modifiers: .command)
         .disabled(viewModel.isRefreshing)
         .accessibilityLabel("Refresh")
+    }
+}
+
+/// Confirmation toast shown on the main screen after an automated sign-in succeeds.
+private struct SignInSuccessToast: View {
+    let provider: ProviderID
+
+    private var message: String {
+        String(
+            localized: "\(provider.displayName) connected",
+            comment: "Success banner on the main screen after signing in to a provider, e.g. 'Claude connected'"
+        )
+    }
+
+    var body: some View {
+        Label {
+            Text(message)
+        } icon: {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .glassEffect(.regular, in: .capsule)
+        .padding(.top, 8)
+        .onAppear {
+            // VoiceOver users don't see the popup, so announce it.
+            AccessibilityNotification.Announcement(message).post()
+        }
     }
 }
 

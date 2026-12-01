@@ -35,6 +35,17 @@
         }
       }
     },
+    "%@ connected" : {
+      "comment" : "Success banner on the main screen after signing in to a provider, e.g. 'Claude connected'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verbunden"
+          }
+        }
+      }
+    },
     "%@ left" : {
       "comment" : "Remaining share of a limit, e.g. '80 % left'",
       "localizations" : {
@@ -114,6 +125,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Couldn’t read limits automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits konnten nicht automatisch ausgelesen werden."
           }
         }
       }
@@ -293,12 +314,42 @@
         }
       }
     },
+    "Opening usage page…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzungsseite wird geöffnet …"
+          }
+        }
+      }
+    },
+    "Please wait – this happens automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte warten – dies geschieht automatisch."
+          }
+        }
+      }
+    },
     "Pull down or tap Refresh." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ziehe nach unten oder tippe auf Aktualisieren."
+          }
+        }
+      }
+    },
+    "Reading limits…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits werden abgerufen …"
           }
         }
       }
@@ -373,6 +424,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset gleich"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
           }
         }
       }

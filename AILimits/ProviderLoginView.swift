@@ -1,20 +1,65 @@
 import SwiftUI
 import WebKit
+#if os(iOS)
+import UIKit
+#endif
 
-/// In-app sign-in to a provider's website. As soon as the session cookie appears it's copied to
-/// the shared Keychain, so the app and the widget can read the subscription usage in the background.
-/// The browser closes by itself once the limits can be read with that session.
+/// In-app sign-in to a provider's website. Once the user completes sign-in, user interaction is
+/// blocked while the app automatically navigates to the provider's usage page, copies the session
+/// cookies to the shared Keychain, verifies that limits can be read, and closes the browser.
 struct ProviderLoginView: View {
+    private enum AutomationStep: Equatable {
+        case openingUsagePage
+        case readingLimits
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .openingUsagePage: "Opening usage page…"
+            case .readingLimits: "Reading limits…"
+            }
+        }
+    }
+
+    private enum Phase: Equatable {
+        /// User is interacting with the provider's login form.
+        case signingIn
+        /// Login succeeded; the app is automatically navigating to the usage page and capturing limits.
+        case automating(AutomationStep)
+        /// Limits (or session for unsupported providers) were captured; briefly shows confirmation.
+        case succeeded
+        /// Automation timed out (e.g. unexpected consent/CAPTCHA); browser is unlocked for manual finish.
+        case manualFallback
+
+        var blocksInteraction: Bool {
+            switch self {
+            case .automating, .succeeded: true
+            case .signingIn, .manualFallback: false
+            }
+        }
+    }
+
+    private enum ReadLimitsOutcome {
+        case loaded(ProviderLimits)
+        case unsupported
+        case notReady
+    }
+
     let provider: ProviderID
     /// Debug helper mode: stays open on the usage page so its data requests can be logged.
     let discoversRequests: Bool
-    let onSignedIn: () -> Void
+    let onSignedIn: (ProviderLimits?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var page: WebPage
     @State private var isSignedIn = false
+    @State private var phase: Phase = .signingIn
+    @State private var automationRunID = 0
 
-    init(provider: ProviderID, discoversRequests: Bool = false, onSignedIn: @escaping () -> Void) {
+    init(
+        provider: ProviderID,
+        discoversRequests: Bool = false,
+        onSignedIn: @escaping (ProviderLimits?) -> Void
+    ) {
         self.provider = provider
         self.discoversRequests = discoversRequests
         self.onSignedIn = onSignedIn
@@ -35,20 +80,44 @@ struct ProviderLoginView: View {
         _page = State(initialValue: page)
     }
 
+    private var showsDoneButton: Bool {
+        isSignedIn && (discoversRequests || phase == .manualFallback)
+    }
+
     var body: some View {
         // A plain header above the web view instead of a (glass) navigation bar: the bar would float
         // over the page and hide the site's own fixed header and menus.
         VStack(spacing: 0) {
             header
             Divider()
-            WebView(page)
-                .ignoresSafeArea(edges: .bottom)
+            ZStack {
+                WebView(page)
+                    .allowsHitTesting(!phase.blocksInteraction)
+                    .disabled(phase.blocksInteraction)
+                    .ignoresSafeArea(edges: .bottom)
+
+                if phase.blocksInteraction {
+                    automationOverlay
+                        .transition(.opacity)
+                }
+            }
+            .overlay(alignment: .top) {
+                if phase == .manualFallback {
+                    manualFallbackBanner
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .animation(.smooth(duration: 0.25), value: phase)
         }
         .task {
             _ = page.load(URLRequest(url: provider.loginURL))
-            await waitForSession()
+            await waitForLogin()
         }
-        .sensoryFeedback(.success, trigger: isSignedIn) { _, signedIn in signedIn }
+        .task(id: automationRunID) {
+            guard automationRunID > 0 else { return }
+            await automateUsageCapture()
+        }
+        .sensoryFeedback(.success, trigger: phase) { _, newPhase in newPhase == .succeeded }
     }
 
     private var header: some View {
@@ -63,33 +132,97 @@ struct ProviderLoginView: View {
                 ProviderIcon(provider: provider, size: 22)
                 Text(provider.displayName)
                     .font(.headline)
-                if page.isLoading {
+                if page.isLoading && !phase.blocksInteraction {
                     ProgressView()
                         .controlSize(.small)
                 }
             }
             Spacer()
 
-            Button("Done", systemImage: "checkmark") { finish() }
+            Button("Done", systemImage: "checkmark") { finishManually() }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
-                .opacity(isSignedIn ? 1 : 0)
-                .disabled(!isSignedIn)
+                .opacity(showsDoneButton ? 1 : 0)
+                .disabled(!showsDoneButton)
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
     }
 
-    /// Polls the cookie store until the provider's session cookie shows up and the limits can be
-    /// read with it, then closes the browser. Sites often set further required cookies (e.g. bot
-    /// protection) shortly after the session cookie, so a failed check is simply retried.
-    private func waitForSession() async {
-        let names = provider.sessionCookieNames
-        var openedUsagePage = false
+    /// Blocking overlay shown while the app automatically opens the usage page and verifies limits.
+    private var automationOverlay: some View {
+        ZStack {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .ignoresSafeArea(edges: .bottom)
+
+            VStack(spacing: 14) {
+                ProviderIcon(provider: provider, size: 40)
+
+                switch phase {
+                case .automating(let step):
+                    ProgressView()
+                        .controlSize(.regular)
+                    Text(step.title)
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                    Text("Please wait – this happens automatically.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                case .succeeded:
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 32))
+                        .foregroundStyle(.green)
+                    Text("Successful", comment: "Popup after signing in, once the limits can be read")
+                        .font(.headline)
+                case .signingIn, .manualFallback:
+                    EmptyView()
+                }
+            }
+            .padding(.horizontal, 28)
+            .padding(.vertical, 24)
+            .frame(maxWidth: 300)
+            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            .padding(.horizontal, 24)
+        }
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var manualFallbackBanner: some View {
+        HStack(spacing: 12) {
+            Text("Couldn’t read limits automatically.")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.primary)
+            Spacer(minLength: 0)
+            Button("Retry") {
+                automationRunID += 1
+            }
+            .font(.footnote.weight(.semibold))
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+    }
+
+    // MARK: Automated Sign-In & Navigation
+
+    /// Waits until the provider's session cookie is present and the browser has navigated past
+    /// the login / OAuth screens, then kicks off the automated usage-page navigation.
+    private func waitForLogin() async {
+        #if DEBUG
+        var lastLoggedURL: URL?
+        #endif
         while !Task.isCancelled {
             let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
-            if cookies.contains(where: { names.contains($0.name) }) {
+            let completedLogin = Self.hasCompletedLogin(url: page.url, for: provider)
+            if provider.hasSessionCookie(in: cookies), completedLogin {
                 SessionStore.save(cookies, for: provider)
                 isSignedIn = true
                 if discoversRequests {
@@ -97,41 +230,211 @@ struct ProviderLoginView: View {
                     _ = page.load(URLRequest(url: provider.usagePageURL))
                     return
                 }
-                if await canReadLimits() {
-                    finish()
+                automationRunID += 1
+                return
+            }
+            #if DEBUG
+            if completedLogin, page.url != lastLoggedURL {
+                lastLoggedURL = page.url
+                let names = cookies
+                    .filter { provider.matchesCookieDomain($0.domain) }
+                    .map(\.name)
+                    .sorted()
+                print("[Login:\(provider.rawValue)] waiting on \(page.url?.absoluteString ?? "nil") – cookies: \(names)")
+            }
+            #endif
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+    }
+
+    /// Navigates to the provider's usage page without user interaction, waits for the page and
+    /// its cookies to settle, verifies that limits can be read, and finishes sign-in.
+    private func automateUsageCapture() async {
+        dismissKeyboard()
+        phase = .automating(.openingUsagePage)
+
+        if !Self.isAtUsagePage(page.url, for: provider) {
+            await navigate(to: provider.usagePageURL)
+        } else {
+            await waitUntilPageReady(timeout: .seconds(8))
+        }
+        guard !Task.isCancelled else { return }
+
+        phase = .automating(.readingLimits)
+
+        let deadline = ContinuousClock.now + .seconds(22)
+        var retriedNavigation = false
+
+        while !Task.isCancelled {
+            await waitUntilPageReady(timeout: .seconds(4))
+            guard !Task.isCancelled else { return }
+
+            let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+            SessionStore.save(cookies, for: provider)
+
+            switch await tryReadLimits() {
+            case .loaded(let limits):
+                await completeSignIn(with: limits)
+                return
+            case .unsupported:
+                if Self.isAtUsagePage(page.url, for: provider) || retriedNavigation || ContinuousClock.now >= deadline {
+                    await completeSignIn(with: nil)
                     return
                 }
-                // Some sites (e.g. Antigravity) only set the cookies the usage request needs once
-                // their own page was visited, so open it once after signing in.
-                if !openedUsagePage, page.url?.host() != provider.usagePageURL.host() {
-                    openedUsagePage = true
-                    _ = page.load(URLRequest(url: provider.usagePageURL))
+            case .notReady:
+                break
+            }
+
+            if ContinuousClock.now >= deadline {
+                break
+            }
+
+            // If an SPA redirect moved away from the usage page (and not into a silent OAuth redirect),
+            // navigate to the usage page once more.
+            if !retriedNavigation,
+               !Self.isAtUsagePage(page.url, for: provider),
+               Self.hasCompletedLogin(url: page.url, for: provider) {
+                retriedNavigation = true
+                phase = .automating(.openingUsagePage)
+                await navigate(to: provider.usagePageURL)
+                phase = .automating(.readingLimits)
+                continue
+            }
+
+            try? await Task.sleep(for: .milliseconds(1200))
+        }
+
+        guard !Task.isCancelled else { return }
+        phase = .manualFallback
+        await watchManualFallback()
+    }
+
+    /// Keeps polling in the background during manual fallback so that once the user resolves a
+    /// consent dialog or CAPTCHA, the flow still completes automatically.
+    private func watchManualFallback() async {
+        while !Task.isCancelled && phase == .manualFallback {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled && phase == .manualFallback else { return }
+            let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+            SessionStore.save(cookies, for: provider)
+            if case .loaded(let limits) = await tryReadLimits() {
+                await completeSignIn(with: limits)
+                return
+            }
+        }
+    }
+
+    private func navigate(to url: URL) async {
+        let previousURL = page.url
+        _ = page.load(URLRequest(url: url, timeoutInterval: 15))
+        // Give WebKit a brief window to start loading before polling `isLoading` / `readyState`,
+        // without awaiting the unbounded `page.load` stream which could stall on heavy SPAs.
+        let startDeadline = ContinuousClock.now + .seconds(1)
+        while !Task.isCancelled && ContinuousClock.now < startDeadline {
+            if page.isLoading || page.url != previousURL { break }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        await waitUntilPageReady(timeout: .seconds(10))
+    }
+
+    /// Waits until WebKit reports loading finished and `document.readyState === "complete"`,
+    /// capped by `timeout` so long-lived requests never stall automation.
+    private func waitUntilPageReady(timeout: Duration) async {
+        let deadline = ContinuousClock.now + timeout
+        while !Task.isCancelled && ContinuousClock.now < deadline {
+            if !page.isLoading {
+                let state = (try? await page.callJavaScript("return document.readyState")) as? String
+                if state == "complete" {
+                    // Brief settle pause so immediate JS redirects or cookie writes finish.
+                    try? await Task.sleep(for: .milliseconds(400))
+                    if !page.isLoading { return }
                 }
             }
-            try? await Task.sleep(for: .seconds(isSignedIn ? 2 : 1))
+            try? await Task.sleep(for: .milliseconds(250))
         }
     }
 
-    /// Whether the stored session is enough to read the limits. Providers without usage support
-    /// yet only need the session itself.
-    private func canReadLimits() async -> Bool {
+    private func tryReadLimits() async -> ReadLimitsOutcome {
         do {
-            _ = try await LimitsService.liveClient(for: provider).fetchLimits()
-            return true
+            let limits = try await LimitsService.liveClient(for: provider).fetchLimits()
+            return .loaded(limits)
         } catch ProviderError.notSupportedYet {
-            return true
+            return .unsupported
         } catch {
-            return false
+            return .notReady
         }
     }
 
-    private func finish() {
+    private func completeSignIn(with limits: ProviderLimits?) async {
+        // Store the final cookie set (sites often refresh cookies right after loading the usage page).
+        let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+        SessionStore.save(cookies, for: provider)
+        phase = .succeeded
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled else { return }
+        onSignedIn(limits)
+        dismiss()
+    }
+
+    private func finishManually() {
         Task {
-            // Store the final cookie set (sites often refresh cookies right after sign-in).
-            SessionStore.save(await WKWebsiteDataStore.default().httpCookieStore.allCookies(), for: provider)
-            onSignedIn()
+            let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+            SessionStore.save(cookies, for: provider)
+            let limits: ProviderLimits? = if case .loaded(let fetched) = await tryReadLimits() {
+                fetched
+            } else {
+                nil
+            }
+            onSignedIn(limits)
             dismiss()
         }
+    }
+
+    private func dismissKeyboard() {
+        #if os(iOS)
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        #endif
+    }
+
+    /// Returns `true` once the browser has navigated past the provider's login / OAuth screens.
+    private static func hasCompletedLogin(url: URL?, for provider: ProviderID) -> Bool {
+        guard let url, let host = url.host()?.lowercased() else { return false }
+        let path = url.path().lowercased()
+
+        // Never interrupt active OAuth / federated sign-in flows.
+        let authHosts = [
+            "accounts.google.com",
+            "appleid.apple.com",
+            "auth.openai.com",
+            "auth0.openai.com",
+            "login.microsoftonline.com"
+        ]
+        if authHosts.contains(where: { host == $0 || host.hasSuffix("." + $0) }) {
+            return false
+        }
+
+        // Only treat login as completed once back on one of the provider's own domains
+        // (avoids firing on intermediate SSO / Cloudflare challenge pages).
+        guard provider.matchesCookieDomain(host) else {
+            return false
+        }
+
+        // Never interrupt in-progress login/auth paths on the provider's own host.
+        let authPathPrefixes = ["/login", "/signin", "/sign-in", "/signup", "/auth", "/oauth", "/magic-link", "/api/auth", "/verify"]
+        if authPathPrefixes.contains(where: { path.hasPrefix($0) }) {
+            return false
+        }
+
+        return true
+    }
+
+    /// Compares both host and path so same-host providers (e.g. `claude.ai/new` vs `/settings/usage`)
+    /// still navigate reliably to their usage page.
+    private static func isAtUsagePage(_ url: URL?, for provider: ProviderID) -> Bool {
+        guard let url else { return false }
+        let target = provider.usagePageURL
+        return url.host()?.lowercased() == target.host()?.lowercased()
+            && url.path().lowercased().hasPrefix(target.path().lowercased())
     }
 
     /// Copies the current cookies of the in-app browser to the shared Keychain, so rotating session
@@ -139,7 +442,7 @@ struct ProviderLoginView: View {
     static func syncSessions(for providers: [ProviderID]) async {
         guard !providers.isEmpty else { return }
         let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
-        for provider in providers where cookies.contains(where: { provider.sessionCookieNames.contains($0.name) }) {
+        for provider in providers where provider.hasSessionCookie(in: cookies) {
             SessionStore.save(cookies, for: provider)
         }
     }
@@ -256,5 +559,5 @@ final class DiscoveryLogger: NSObject, WKScriptMessageHandler {
 #endif
 
 #Preview {
-    ProviderLoginView(provider: .claude) {}
+    ProviderLoginView(provider: .claude) { _ in }
 }
