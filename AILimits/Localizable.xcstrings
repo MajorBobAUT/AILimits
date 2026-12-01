@@ -85,6 +85,16 @@
         }
       }
     },
+    "About" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
+          }
+        }
+      }
+    },
     "Access denied by the provider" : {
       "localizations" : {
         "de" : {
@@ -97,6 +107,16 @@
     },
     "AI Limits" : {
       "shouldTranslate" : false
+    },
+    "AI Limits is an independent app and is not affiliated with Anthropic, OpenAI, or Google." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Limits ist eine unabhängige App und steht in keiner Verbindung zu Anthropic, OpenAI oder Google."
+          }
+        }
+      }
     },
     "All" : {
       "comment" : "Filter pill showing all providers",
@@ -119,12 +139,32 @@
         }
       }
     },
+    "Beta Support & Feedback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta-Support & Feedback"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Coming Soon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demnächst"
           }
         }
       }
@@ -334,6 +374,16 @@
         }
       }
     },
+    "Privacy Policy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutzerklärung"
+          }
+        }
+      }
+    },
     "Pull down or tap Refresh." : {
       "localizations" : {
         "de" : {
@@ -370,6 +420,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limits aktualisieren"
+          }
+        }
+      }
+    },
+    "Report a Bug" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler melden"
           }
         }
       }
@@ -500,22 +560,22 @@
         }
       }
     },
-    "Sign in once in the app. The session is stored only in the iOS Keychain and used to read your usage." : {
+    "Sign in once in the app. The session is stored only in the Apple Keychain and used to read your usage." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde dich einmal in der App an. Die Sitzung wird nur in der iOS-Keychain gespeichert und zum Auslesen deiner Nutzung verwendet."
+            "value" : "Melde dich einmal in der App an. Die Sitzung wird nur im Apple-Schlüsselbund gespeichert und zum Auslesen deiner Nutzung verwendet."
           }
         }
       }
     },
-    "Sign in once with Claude, ChatGPT or Gemini – the limits then update automatically." : {
+    "Sign in once with Claude, Gemini or Antigravity – the limits then update automatically." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde dich einmal bei Claude, ChatGPT oder Gemini an – die Limits aktualisieren sich danach automatisch."
+            "value" : "Melde dich einmal bei Claude, Gemini oder Antigravity an – die Limits aktualisieren sich danach automatisch."
           }
         }
       }
@@ -641,6 +701,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tokens/Min."
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
           }
         }
       }

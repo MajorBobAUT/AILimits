@@ -106,14 +106,13 @@ extension HTTPURLResponse {
 
 // MARK: - Mock (demo mode)
 
-/// Realistic demo data in the shape of a Claude Pro subscription: a rolling 5-hour session
-/// and a weekly limit, both as percentages with the provider's reset times.
-/// Only providers whose real usage can be shown are simulated.
+/// Realistic demo data for Claude and Gemini: a rolling session window and a weekly limit,
+/// both as percentages with reset times.
 nonisolated struct MockProviderClient: AIProviderClient {
     let provider: ProviderID
     var simulatesLatency = true
 
-    static func supports(_ provider: ProviderID) -> Bool { provider == .claude }
+    static func supports(_ provider: ProviderID) -> Bool { provider == .claude || provider == .gemini }
 
     func fetchLimits() async throws -> ProviderLimits {
         if simulatesLatency {
@@ -125,15 +124,29 @@ nonisolated struct MockProviderClient: AIProviderClient {
     /// Synchronous generator, also used for previews and widget placeholders.
     static func makeLimits(for provider: ProviderID, jitter: Bool = false, now: Date = .now) -> ProviderLimits {
         func vary(_ value: Double) -> Double {
-            min(jitter ? value + Double.random(in: -3...3) : value, 100).rounded()
+            let adjusted = jitter ? value + Double.random(in: -3...3) : value
+            return min(max(adjusted, 0), 100).rounded()
         }
         let period = UsagePeriod(now: now)
-        let windows = [
-            LimitWindow(period: .session, unit: .percent, used: vary(42), limit: 100,
-                        resetDate: now.addingTimeInterval(2 * 3600 + 13 * 60)),
-            LimitWindow(period: .weekly, unit: .percent, used: vary(78), limit: 100,
-                        resetDate: period.weekEnd)
-        ]
+        let geminiWeekEnd = period.weekEnd.timeIntervalSince(now) > 2 * 86_400
+            ? period.weekEnd.addingTimeInterval(-2 * 86_400)
+            : period.weekEnd.addingTimeInterval(2 * 86_400)
+        let windows: [LimitWindow] = switch provider {
+        case .gemini:
+            [
+                LimitWindow(period: .session, unit: .percent, used: vary(18), limit: 100,
+                            resetDate: now.addingTimeInterval(3 * 3600 + 45 * 60)),
+                LimitWindow(period: .weekly, unit: .percent, used: vary(52), limit: 100,
+                            resetDate: geminiWeekEnd)
+            ]
+        default:
+            [
+                LimitWindow(period: .session, unit: .percent, used: vary(42), limit: 100,
+                            resetDate: now.addingTimeInterval(2 * 3600 + 13 * 60)),
+                LimitWindow(period: .weekly, unit: .percent, used: vary(78), limit: 100,
+                            resetDate: period.weekEnd)
+            ]
+        }
         return ProviderLimits(provider: provider, windows: windows, fetchedAt: now)
     }
 }
@@ -249,10 +262,11 @@ extension LimitsSnapshot {
         return LimitsSnapshot(results: results, updatedAt: .now.addingTimeInterval(-120), isDemo: true)
     }
 
-    /// Snapshot with every provider signed in but not yet wired up, for previews.
+    /// Snapshot with demo limits plus providers whose usage isn't wired up yet, for previews.
     nonisolated static var previewSignedIn: LimitsSnapshot {
         var snapshot = preview
-        snapshot.results += [ProviderID.chatGPT, .gemini].map { ProviderResult(provider: $0, limits: nil, error: .notSupportedYet) }
+        let unsupported = ProviderID.allCases.filter { !MockProviderClient.supports($0) }
+        snapshot.results += unsupported.map { ProviderResult(provider: $0, limits: nil, error: .notSupportedYet) }
         snapshot.isDemo = false
         return snapshot
     }

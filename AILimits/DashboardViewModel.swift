@@ -105,7 +105,12 @@ final class DashboardViewModel {
         guard let index = settings.providers.firstIndex(where: { $0.provider == provider }) else { return }
         settings.providers[index].isLoggedIn = false
         snapshot.results.removeAll { $0.provider == provider }
-        if !settings.hasAnyLogin { settings.isDemoMode = true }
+        if !settings.hasAnyLogin {
+            settings.isDemoMode = true
+            snapshot = .empty
+        }
+        SharedStore.saveSnapshot(snapshot)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Picks up snapshots written by the widget's refresh intent while the app was in the background.

@@ -85,7 +85,7 @@ struct DashboardView: View {
                 ContentUnavailableView {
                     Label("Sign In to a Subscription", systemImage: "person.crop.circle.badge.plus")
                 } description: {
-                    Text("Sign in once with Claude, ChatGPT or Gemini – the limits then update automatically.")
+                    Text("Sign in once with Claude, Gemini or Antigravity – the limits then update automatically.")
                 } actions: {
                     Button("Sign In") { isShowingSettings = true }
                         .buttonStyle(.borderedProminent)
