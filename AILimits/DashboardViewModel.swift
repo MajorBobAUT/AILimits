@@ -101,7 +101,8 @@ final class DashboardViewModel {
     }
 
     func signOut(of provider: ProviderID) async {
-        await ProviderLoginView.signOut(of: provider)
+        let remaining = settings.providers.filter { $0.isLoggedIn && $0.provider != provider }.map(\.provider)
+        await ProviderLoginView.signOut(of: provider, remaining: remaining)
         guard let index = settings.providers.firstIndex(where: { $0.provider == provider }) else { return }
         settings.providers[index].isLoggedIn = false
         snapshot.results.removeAll { $0.provider == provider }

@@ -10,6 +10,7 @@ nonisolated enum LimitPeriod: String, Codable, Sendable {
     case session
     case daily
     case weekly
+    case monthly
     case minute
 }
 
@@ -71,14 +72,15 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
 
     var id: String { [group, period.rawValue, unit.rawValue].compactMap { $0 }.joined(separator: "-") }
 
-    /// Display order: day, week, then the rate limits.
+    /// Display order: session, day, week, month, then the rate limits.
     var sortKey: Int {
         switch (period, unit) {
         case (.session, _): 0
         case (.daily, _): 1
         case (.weekly, _): 2
-        case (.minute, .requests): 3
-        default: 4
+        case (.monthly, _): 3
+        case (.minute, .requests): 4
+        default: 5
         }
     }
 
@@ -101,6 +103,7 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
         case (.session, _): String(localized: "Current Session", comment: "Rolling usage window of a subscription, e.g. 5 hours")
         case (.daily, _): String(localized: "Today", comment: "Usage of the current day")
         case (.weekly, _): String(localized: "This Week", comment: "Usage of the current week")
+        case (.monthly, _): String(localized: "This Month", comment: "Usage of the current month")
         case (.minute, .requests): String(localized: "Requests per Minute")
         case (.minute, _): String(localized: "Tokens per Minute")
         }
@@ -114,6 +117,7 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
         case (.session, _): String(localized: "Session", comment: "Short label for the current usage session")
         case (.daily, _): String(localized: "Today", comment: "Usage of the current day")
         case (.weekly, _): String(localized: "Week", comment: "Short label for the current week")
+        case (.monthly, _): String(localized: "Month", comment: "Short label for the current month")
         case (.minute, .requests): String(localized: "Requests/min", comment: "Short label for requests per minute")
         case (.minute, _): String(localized: "Tokens/min", comment: "Short label for tokens per minute")
         }
@@ -250,8 +254,7 @@ nonisolated enum ProviderID: String, Codable, Sendable, CaseIterable, Identifiab
     /// Whether live usage reading is implemented for this provider.
     var isUsageSupported: Bool {
         switch self {
-        case .claude, .gemini, .antigravity: true
-        case .chatGPT: false
+        case .claude, .chatGPT, .gemini, .antigravity: true
         }
     }
 }

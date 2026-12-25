@@ -159,6 +159,16 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        }
+      }
+    },
     "Coming Soon" : {
       "localizations" : {
         "de" : {
@@ -253,6 +263,17 @@
         }
       }
     },
+    "If Google sign-in doesn’t work, use “Continue with email”." : {
+      "comment" : "Hint above the Claude sign-in page; “Continue with email” is the button on claude.ai",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls die Google-Anmeldung nicht funktioniert, nutze „Mit E-Mail fortfahren“."
+          }
+        }
+      }
+    },
     "Invalid response from the server" : {
       "localizations" : {
         "de" : {
@@ -280,6 +301,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limits werden geladen …"
+          }
+        }
+      }
+    },
+    "Month" : {
+      "comment" : "Short label for the current month",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monat"
           }
         }
       }
@@ -360,6 +392,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nutzungsseite wird geöffnet …"
+          }
+        }
+      }
+    },
+    "Page Couldn’t Be Loaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite konnte nicht geladen werden"
+          }
+        }
+      }
+    },
+    "Passkeys don’t work in this app. Choose “Try another way”, then use your password or the prompt on your phone." : {
+      "comment" : "Hint above Google's sign-in page; “Try another way” is Google's button (German: “Andere Option wählen”)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys funktionieren in dieser App nicht. Wähle „Andere Option wählen“ und nutze dann dein Passwort oder die Bestätigung auf deinem Smartphone."
           }
         }
       }
@@ -560,22 +613,22 @@
         }
       }
     },
-    "Sign in once in the app. The session is stored only in the Apple Keychain and used to read your usage." : {
+    "Sign in once in the app. The session is stored only in the Apple Keychain and used to read your usage. For ChatGPT, these are the Codex limits, not the chat message limits." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde dich einmal in der App an. Die Sitzung wird nur im Apple-Schlüsselbund gespeichert und zum Auslesen deiner Nutzung verwendet."
+            "value" : "Melde dich einmal in der App an. Die Sitzung wird nur im Apple-Schlüsselbund gespeichert und zum Auslesen deiner Nutzung verwendet. Bei ChatGPT sind das die Codex-Limits, nicht die Limits für Chat-Nachrichten."
           }
         }
       }
     },
-    "Sign in once with Claude, Gemini or Antigravity – the limits then update automatically." : {
+    "Sign in once with Claude, ChatGPT, Gemini or Antigravity – the limits then update automatically." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde dich einmal bei Claude, Gemini oder Antigravity an – die Limits aktualisieren sich danach automatisch."
+            "value" : "Melde dich einmal bei Claude, ChatGPT, Gemini oder Antigravity an – die Limits aktualisieren sich danach automatisch."
           }
         }
       }
@@ -606,6 +659,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Angemeldet"
+          }
+        }
+      }
+    },
+    "Signed in – this account has no Codex usage limits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angemeldet – dieses Konto hat keine Codex-Nutzungslimits"
           }
         }
       }
@@ -658,6 +721,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeitüberschreitung"
+          }
+        }
+      }
+    },
+    "This Month" : {
+      "comment" : "Usage of the current month",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat"
           }
         }
       }

@@ -50,7 +50,7 @@ struct ProviderLoginView: View {
     let onSignedIn: (ProviderLimits?) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var page: WebPage
+    @State private var browser: LoginBrowser
     @State private var isSignedIn = false
     @State private var phase: Phase = .signingIn
     @State private var automationRunID = 0
@@ -66,20 +66,16 @@ struct ProviderLoginView: View {
         self.discoversRequests = discoversRequests
         self.onSignedIn = onSignedIn
 
-        var configuration = WebPage.Configuration()
+        let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
-        let contentController = WKUserContentController()
-        contentController.addUserScript(WKUserScript(source: SameWindowNavigationDecider.windowOpenScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         #if DEBUG
+        let contentController = WKUserContentController()
         // Step 2 helper: logs the site's data requests so the usage endpoint can be identified.
         contentController.add(DiscoveryLogger(provider: provider), name: DiscoveryLogger.handlerName)
         contentController.addUserScript(WKUserScript(source: DiscoveryLogger.script, injectionTime: .atDocumentStart, forMainFrameOnly: false))
-        #endif
         configuration.userContentController = contentController
-        let decider = SameWindowNavigationDecider()
-        let page = WebPage(configuration: configuration, navigationDecider: decider)
-        decider.page = page
-        _page = State(initialValue: page)
+        #endif
+        _browser = State(initialValue: LoginBrowser(configuration: configuration))
     }
 
     private var isFinishingManually: Bool { finishTask != nil }
@@ -94,11 +90,25 @@ struct ProviderLoginView: View {
         VStack(spacing: 0) {
             header
             Divider()
+            if phase == .signingIn, let signInHint {
+                hintView(signInHint)
+                Divider()
+            }
             ZStack {
-                WebView(page)
-                    .allowsHitTesting(!phase.blocksInteraction)
+                // The page stays in place below a popup, which reports back to it.
+                WebViewContainer(webView: browser.webView)
+                    .allowsHitTesting(!phase.blocksInteraction && browser.popup == nil)
                     .disabled(phase.blocksInteraction)
+                    .accessibilityHidden(browser.popup != nil)
                     .ignoresSafeArea(edges: .bottom)
+                    .overlay {
+                        if browser.popup == nil { loadErrorView }
+                    }
+
+                if let popup = browser.popup {
+                    popupView(popup)
+                        .transition(.move(edge: .bottom))
+                }
 
                 if phase.blocksInteraction {
                     automationOverlay
@@ -106,15 +116,16 @@ struct ProviderLoginView: View {
                 }
             }
             .overlay(alignment: .top) {
-                if phase == .manualFallback {
+                if phase == .manualFallback, browser.popup == nil {
                     manualFallbackBanner
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
             .animation(.smooth(duration: 0.25), value: phase)
+            .animation(.smooth(duration: 0.25), value: browser.popups.count)
         }
         .task {
-            _ = page.load(URLRequest(url: provider.loginURL))
+            browser.load(URLRequest(url: provider.loginURL, timeoutInterval: 30))
             await waitForLogin()
         }
         .task(id: automationRunID) {
@@ -124,6 +135,7 @@ struct ProviderLoginView: View {
         .onDisappear {
             finishTask?.cancel()
             finishTask = nil
+            browser.tearDown()
         }
         .sensoryFeedback(.success, trigger: phase) { _, newPhase in newPhase == .succeeded }
     }
@@ -140,7 +152,7 @@ struct ProviderLoginView: View {
                 ProviderIcon(provider: provider, size: 22)
                 Text(provider.displayName)
                     .font(.headline)
-                if (page.isLoading || isFinishingManually) && !phase.blocksInteraction {
+                if (browser.isLoading || isFinishingManually) && !phase.blocksInteraction {
                     ProgressView()
                         .controlSize(.small)
                 }
@@ -156,6 +168,70 @@ struct ProviderLoginView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
+    }
+
+    /// A popup the page opened (e.g. Google sign-in), with its own bar to close it.
+    private func popupView(_ popup: WKWebView) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text(verbatim: browser.visibleHost ?? "")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: 0)
+                Button("Close") { browser.closePopup() }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            Divider()
+            WebViewContainer(webView: popup)
+                .id(ObjectIdentifier(popup))
+                .ignoresSafeArea(edges: .bottom)
+                .overlay { loadErrorView }
+        }
+        .background(.background)
+    }
+
+    /// The one hint that fits the visible page, if any.
+    private var signInHint: Text? {
+        if browser.visibleHost == LoginBrowser.googleSignInHost {
+            Text("Passkeys don’t work in this app. Choose “Try another way”, then use your password or the prompt on your phone.", comment: "Hint above Google's sign-in page; “Try another way” is Google's button (German: “Andere Option wählen”)")
+        } else if provider == .claude, browser.popup == nil {
+            Text("If Google sign-in doesn’t work, use “Continue with email”.", comment: "Hint above the Claude sign-in page; “Continue with email” is the button on claude.ai")
+        } else {
+            nil
+        }
+    }
+
+    /// Shown instead of a blank page, e.g. when offline.
+    @ViewBuilder
+    private var loadErrorView: some View {
+        if let message = browser.loadError {
+            ContentUnavailableView {
+                Label("Page Couldn’t Be Loaded", systemImage: "wifi.exclamationmark")
+            } description: {
+                Text(verbatim: message)
+            } actions: {
+                Button("Retry") { browser.retryLoading() }
+                    .buttonStyle(.borderedProminent)
+            }
+            .background(.background)
+        }
+    }
+
+    /// Sits above the web view rather than over it, so it never covers the site's own controls.
+    private func hintView(_ hint: Text) -> some View {
+        hint
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
     }
 
     /// Blocking overlay shown while the app automatically opens the usage page and verifies limits.
@@ -230,26 +306,27 @@ struct ProviderLoginView: View {
         #endif
         while !Task.isCancelled {
             let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
-            let completedLogin = Self.hasCompletedLogin(url: page.url, for: provider)
+            // An open popup means the sign-in isn't finished; the site closes it when it is.
+            let completedLogin = browser.popup == nil && Self.hasCompletedLogin(url: browser.url, for: provider)
             if provider.hasSessionCookie(in: cookies), completedLogin {
                 SessionStore.save(cookies, for: provider)
                 isSignedIn = true
                 if discoversRequests {
                     // Open the usage page so the discovery logger captures its data requests.
-                    _ = page.load(URLRequest(url: provider.usagePageURL))
+                    browser.load(URLRequest(url: provider.usagePageURL))
                     return
                 }
                 automationRunID += 1
                 return
             }
             #if DEBUG
-            if completedLogin, page.url != lastLoggedURL {
-                lastLoggedURL = page.url
+            if completedLogin, browser.url != lastLoggedURL {
+                lastLoggedURL = browser.url
                 let names = cookies
                     .filter { provider.matchesCookieDomain($0.domain) }
                     .map(\.name)
                     .sorted()
-                print("[Login:\(provider.rawValue)] waiting on \(page.url?.absoluteString ?? "nil") – cookies: \(names)")
+                print("[Login:\(provider.rawValue)] waiting on \(browser.url?.absoluteString ?? "nil") – cookies: \(names)")
             }
             #endif
             try? await Task.sleep(for: .milliseconds(500))
@@ -260,9 +337,10 @@ struct ProviderLoginView: View {
     /// its cookies to settle, verifies that limits can be read, and finishes sign-in.
     private func automateUsageCapture() async {
         dismissKeyboard()
+        browser.closeAllPopups()
         phase = .automating(.openingUsagePage)
 
-        if !Self.isAtUsagePage(page.url, for: provider) {
+        if !Self.isAtUsagePage(browser.url, for: provider) {
             await navigate(to: provider.usagePageURL)
         } else {
             await waitUntilPageReady(timeout: .seconds(8))
@@ -286,7 +364,7 @@ struct ProviderLoginView: View {
                 await completeSignIn(with: limits)
                 return
             case .unsupported:
-                if Self.isAtUsagePage(page.url, for: provider) || retriedNavigation || ContinuousClock.now >= deadline {
+                if Self.isAtUsagePage(browser.url, for: provider) || retriedNavigation || ContinuousClock.now >= deadline {
                     await completeSignIn(with: nil)
                     return
                 }
@@ -301,8 +379,8 @@ struct ProviderLoginView: View {
             // If an SPA redirect moved away from the usage page (and not into a silent OAuth redirect),
             // navigate to the usage page once more.
             if !retriedNavigation,
-               !Self.isAtUsagePage(page.url, for: provider),
-               Self.hasCompletedLogin(url: page.url, for: provider) {
+               !Self.isAtUsagePage(browser.url, for: provider),
+               Self.hasCompletedLogin(url: browser.url, for: provider) {
                 retriedNavigation = true
                 phase = .automating(.openingUsagePage)
                 await navigate(to: provider.usagePageURL)
@@ -324,7 +402,7 @@ struct ProviderLoginView: View {
         while !Task.isCancelled && phase == .manualFallback {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled && phase == .manualFallback else { return }
-            guard !isFinishingManually, !hasCompleted else { continue }
+            guard !isFinishingManually, !hasCompleted, browser.popup == nil else { continue }
             let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
             guard !Task.isCancelled && phase == .manualFallback, !isFinishingManually, !hasCompleted else { return }
             SessionStore.save(cookies, for: provider)
@@ -337,13 +415,13 @@ struct ProviderLoginView: View {
     }
 
     private func navigate(to url: URL) async {
-        let previousURL = page.url
-        _ = page.load(URLRequest(url: url, timeoutInterval: 15))
+        let previousURL = browser.url
+        browser.load(URLRequest(url: url, timeoutInterval: 15))
         // Give WebKit a brief window to start loading before polling `isLoading` / `readyState`,
-        // without awaiting the unbounded `page.load` stream which could stall on heavy SPAs.
+        // since heavy SPAs may never finish loading.
         let startDeadline = ContinuousClock.now + .seconds(1)
         while !Task.isCancelled && ContinuousClock.now < startDeadline {
-            if page.isLoading || page.url != previousURL { break }
+            if browser.isLoading || browser.url != previousURL { break }
             try? await Task.sleep(for: .milliseconds(50))
         }
         await waitUntilPageReady(timeout: .seconds(10))
@@ -354,12 +432,12 @@ struct ProviderLoginView: View {
     private func waitUntilPageReady(timeout: Duration) async {
         let deadline = ContinuousClock.now + timeout
         while !Task.isCancelled && ContinuousClock.now < deadline {
-            if !page.isLoading {
-                let state = (try? await page.callJavaScript("return document.readyState")) as? String
+            if !browser.isLoading {
+                let state = (try? await browser.callJavaScript("return document.readyState")) as? String
                 if state == "complete" {
                     // Brief settle pause so immediate JS redirects or cookie writes finish.
                     try? await Task.sleep(for: .milliseconds(400))
-                    if !page.isLoading { return }
+                    if !browser.isLoading { return }
                 }
             }
             try? await Task.sleep(for: .milliseconds(250))
@@ -370,7 +448,7 @@ struct ProviderLoginView: View {
         do {
             let limits = try await LimitsService.liveClient(for: provider).fetchLimits()
             return .loaded(limits)
-        } catch ProviderError.notSupportedYet {
+        } catch ProviderError.notSupportedYet, ProviderError.noUsageLimits {
             return .unsupported
         } catch {
             return .notReady
@@ -390,6 +468,7 @@ struct ProviderLoginView: View {
         guard !Task.isCancelled, !hasCompleted else { return }
         SessionStore.save(cookies, for: provider)
         hasCompleted = true
+        browser.closeAllPopups()
         finishTask?.cancel()
         finishTask = nil
         phase = .succeeded
@@ -428,12 +507,9 @@ struct ProviderLoginView: View {
         #endif
     }
 
-    /// Returns `true` once the browser has navigated past the provider's login / OAuth screens.
-    private static func hasCompletedLogin(url: URL?, for provider: ProviderID) -> Bool {
-        guard let url, let host = url.host()?.lowercased() else { return false }
-        let path = url.path().lowercased()
-
-        // Never interrupt active OAuth / federated sign-in flows.
+    /// Returns `true` for pages of identity providers (OAuth / federated sign-in).
+    static func isAuthHost(_ url: URL) -> Bool {
+        guard let host = url.host()?.lowercased() else { return false }
         let authHosts = [
             "accounts.google.com",
             "appleid.apple.com",
@@ -441,7 +517,16 @@ struct ProviderLoginView: View {
             "auth0.openai.com",
             "login.microsoftonline.com"
         ]
-        if authHosts.contains(where: { host == $0 || host.hasSuffix("." + $0) }) {
+        return authHosts.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    /// Returns `true` once the browser has navigated past the provider's login / OAuth screens.
+    private static func hasCompletedLogin(url: URL?, for provider: ProviderID) -> Bool {
+        guard let url, let host = url.host()?.lowercased() else { return false }
+        let path = url.path().lowercased()
+
+        // Never interrupt active OAuth / federated sign-in flows.
+        if isAuthHost(url) {
             return false
         }
 
@@ -480,45 +565,15 @@ struct ProviderLoginView: View {
     }
 
     /// Removes the stored session and the provider's website data from the in-app browser.
-    static func signOut(of provider: ProviderID) async {
+    /// Website data still needed by `remaining` (Gemini and Antigravity share the Google session) stays.
+    static func signOut(of provider: ProviderID, remaining: [ProviderID]) async {
         SessionStore.clear(for: provider)
         let store = WKWebsiteDataStore.default()
         let records = await store.dataRecords(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes())
-        let matching = records.filter { record in provider.cookieDomains.contains { record.displayName.hasSuffix($0) } }
+        let domains = provider.cookieDomains(notUsedBy: remaining)
+        let matching = records.filter { record in domains.contains { record.displayName.hasSuffix($0) } }
         await store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), for: matching)
     }
-}
-
-/// The in-app browser has no tabs, so links that ask for a new window (`target="_blank"`, e.g.
-/// "Open web app" on antigravity.google) would do nothing. They're loaded in the same page instead.
-private final class SameWindowNavigationDecider: WebPage.NavigationDeciding {
-    weak var page: WebPage?
-
-    func decidePolicy(for action: WebPage.NavigationAction, preferences: inout WebPage.NavigationPreferences) async -> WKNavigationActionPolicy {
-        // Only plain GET links are reloaded: re-issuing a form POST (e.g. Google sign-in) would lose its body.
-        let method = action.request.httpMethod ?? "GET"
-        guard action.target == nil, method == "GET", let page else { return .allow }
-        #if DEBUG
-        print("[Navigation] new-window link opened in place: \(action.request.url?.absoluteString ?? "?")")
-        #endif
-        _ = page.load(action.request)
-        return .cancel
-    }
-
-    /// `window.open` creates a new window without asking the navigation decider, so it's
-    /// redirected to the current page as well – except Google account pages: OAuth popups only work
-    /// as real popups and fail with "400 invalid_request" in the main window.
-    static let windowOpenScript = """
-    (function() {
-      const originalOpen = window.open;
-      window.open = function(url) {
-        const target = url ? new URL(String(url), location.href) : null;
-        if (!target || target.hostname === 'accounts.google.com') { return originalOpen.apply(window, arguments); }
-        window.location.href = target.href;
-        return window;
-      };
-    })();
-    """
 }
 
 #if DEBUG
@@ -550,7 +605,8 @@ final class DiscoveryLogger: NSObject, WKScriptMessageHandler {
     static let script = """
     (function() {
       const post = (entry) => { entry.page = location.href; try { window.webkit.messageHandlers.\(handlerName).postMessage(entry); } catch (e) {} };
-      const interesting = (url) => /\\/api\\/|backend-api|batchexecute|usage|limit|quota|rate/i.test(url);
+      // Auth responses carry access tokens and must never reach the log.
+      const interesting = (url) => !/\\/api\\/auth\\//i.test(url) && /\\/api\\/|backend-api|batchexecute|usage|limit|quota|rate/i.test(url);
       const mask = (name, value) => /^authorization$/i.test(name) ? String(value).split(' ')[0] + ' …' : String(value);
       const describeHeaders = (headers) => {
         const parts = [];

@@ -150,6 +150,17 @@
         }
       }
     },
+    "Month" : {
+      "comment" : "Short label for the current month",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monat"
+          }
+        }
+      }
+    },
     "No Data" : {
       "localizations" : {
         "de" : {
@@ -296,6 +307,16 @@
         }
       }
     },
+    "Signed in – this account has no Codex usage limits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angemeldet – dieses Konto hat keine Codex-Nutzungslimits"
+          }
+        }
+      }
+    },
     "Signed in – usage data isn’t available yet" : {
       "localizations" : {
         "de" : {
@@ -323,6 +344,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeitüberschreitung"
+          }
+        }
+      }
+    },
+    "This Month" : {
+      "comment" : "Usage of the current month",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat"
           }
         }
       }
