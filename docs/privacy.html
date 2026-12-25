@@ -448,7 +448,11 @@
         </li>
         <li>
           <span class="check-dot" aria-hidden="true">&#10003;</span>
-          <span><strong>Instant deletion</strong> — signing out immediately wipes stored Keychain and WebView data.</span>
+          <span><strong>On-device API keys</strong> — keys you add are stored only in this device's Apple Keychain and sent only to their own provider.</span>
+        </li>
+        <li>
+          <span class="check-dot" aria-hidden="true">&#10003;</span>
+          <span><strong>Instant deletion</strong> — signing out or removing an API immediately wipes its stored credentials.</span>
         </li>
       </ul>
     </div>
@@ -465,14 +469,15 @@
         <p>When you sign in to a supported AI provider in Settings, AI Limits opens that provider's official login page inside an in-app browser (<code>WKWebView</code>). You enter your credentials directly with the provider; AI Limits never reads, intercepts, or stores your password.</p>
         <ul>
           <li><strong>WebKit &amp; Keychain Session Storage:</strong> After sign-in, session cookies remain locally on your device in the in-app browser's persistent WebKit data store (<code>WKWebsiteDataStore.default()</code>) so sessions can stay synced across refreshes, and cookies belonging to that provider's own domains are copied into the encrypted Apple Data Protection Keychain (with <code>kSecAttrAccessibleAfterFirstUnlock</code> so your widgets can refresh in the background). Rotating session cookies issued by providers (such as Google) are also synced and updated locally in the Keychain. For ChatGPT, the app additionally requests a short-lived access token from <code>chatgpt.com</code> to read your Codex usage limits; it is kept in memory only and never stored. None of this is sent to the developer, though Apple's encrypted device backups or device-to-device transfers may include Keychain items unless you sign out first.</li>
+          <li><strong>API Keys:</strong> If you add a provider with an API key, the key is stored only in the encrypted Apple Data Protection Keychain of that device (with <code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>). It is not synced through iCloud, not carried over to other devices by backups, and never written to preferences, the usage snapshot, or logs. The app uses it only to read your balance, spend, or limits from that provider. For providers that report rate limits only together with a model request, the app tells you beforehand and sends a minimal request (without any of your content) only when you add the key or tap <em>Check Now</em>.</li>
           <li><strong>Shared App Group Container:</strong> To keep the app and its Home Screen / Desktop widgets in sync, AI Limits shares Keychain access and the local App Group container <code>group.com.oleksandrchernysh.ailimits</code> exclusively between the app and its widget extension on your device.</li>
-          <li><strong>Local Preferences &amp; Cached Quota Snapshot:</strong> Non-secret preferences (which providers are signed in and whether Demo Mode is enabled) are saved locally in <code>UserDefaults</code>. Your latest fetched usage summary (percentages, reset times, fetch timestamp, and any status error) is cached locally on-device in <code>limits-snapshot.json</code> inside the App Group container.</li>
+          <li><strong>Local Preferences &amp; Cached Quota Snapshot:</strong> Non-secret preferences (which providers are signed in, whether Demo Mode is enabled, and for each API you add its provider, optional name, key type, region, team ID, and monthly budget, but not the key) are saved locally in <code>UserDefaults</code>. Your latest fetched usage summary (percentages, amounts, reset times, fetch timestamp, and any status error, plus the API details listed above) is cached locally on-device in <code>limits-snapshot.json</code> inside the App Group container.</li>
         </ul>
       </section>
 
       <section class="card" id="direct-connections">
         <h2>3. Direct Connections Only</h2>
-        <p>AI Limits sends HTTPS requests directly from your device to the endpoints of the AI providers you explicitly sign in to:</p>
+        <p>AI Limits sends HTTPS requests directly from your device to the endpoints of the AI providers you explicitly sign in to or add with an API key:</p>
         <ul class="endpoint-list">
           <li>
             <span class="endpoint-name">Claude</span>
@@ -491,28 +496,104 @@
             <span class="endpoint-hosts"><code>chatgpt.com</code> &middot; <code>openai.com</code></span>
           </li>
         </ul>
+        <p>Only if you add an API key, and only for the provider it belongs to:</p>
+        <ul class="endpoint-list">
+          <li>
+            <span class="endpoint-name">OpenAI</span>
+            <span class="endpoint-hosts"><code>api.openai.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Anthropic</span>
+            <span class="endpoint-hosts"><code>api.anthropic.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">OpenRouter</span>
+            <span class="endpoint-hosts"><code>openrouter.ai</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">xAI</span>
+            <span class="endpoint-hosts"><code>management-api.x.ai</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Mistral AI</span>
+            <span class="endpoint-hosts"><code>api.mistral.ai</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">DeepSeek</span>
+            <span class="endpoint-hosts"><code>api.deepseek.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Groq</span>
+            <span class="endpoint-hosts"><code>api.groq.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Kimi</span>
+            <span class="endpoint-hosts"><code>api.moonshot.ai</code> &middot; <code>api.moonshot.cn</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">MiniMax</span>
+            <span class="endpoint-hosts"><code>api.minimax.io</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">GitHub Copilot</span>
+            <span class="endpoint-hosts"><code>api.github.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Hugging Face</span>
+            <span class="endpoint-hosts"><code>huggingface.co</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Vercel AI Gateway</span>
+            <span class="endpoint-hosts"><code>ai-gateway.vercel.sh</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Together AI</span>
+            <span class="endpoint-hosts"><code>api.together.ai</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Fireworks AI</span>
+            <span class="endpoint-hosts"><code>api.fireworks.ai</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">DeepInfra</span>
+            <span class="endpoint-hosts"><code>api.deepinfra.com</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Novita AI</span>
+            <span class="endpoint-hosts"><code>api.novita.ai</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">ElevenLabs</span>
+            <span class="endpoint-hosts"><code>api.elevenlabs.io</code></span>
+          </li>
+          <li>
+            <span class="endpoint-name">Stability AI</span>
+            <span class="endpoint-hosts"><code>api.stability.ai</code></span>
+          </li>
+        </ul>
         <p>During sign-in inside the in-app WebView, provider login and usage pages may also redirect to or load subresources (such as scripts, fonts, identity checks, or anti-bot assets) from additional hosts chosen by that provider.</p>
-        <p>Your credentials, session cookies, and usage summaries are never sent to the developer or any intermediary server. Any requests made to a provider you sign in to are governed by that provider's own privacy policy and terms of service.</p>
+        <p>Your credentials, session cookies, API keys, and usage summaries are never sent to the developer or any intermediary server. Any requests made to a provider you sign in to or add are governed by that provider's own privacy policy and terms of service.</p>
       </section>
 
       <section class="card" id="testflight">
         <h2>4. TestFlight Diagnostics &amp; Voluntary Feedback</h2>
         <p>If you install AI Limits through Apple TestFlight, Apple may collect crash logs, diagnostic metrics, and any screenshots or feedback comments you voluntarily submit inside the TestFlight app. That collection is handled by Apple under <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer">Apple's Privacy Policy</a>.</p>
-        <p>The developer only receives crash diagnostics or feedback that you choose to share through TestFlight or App Store Connect, and never receives your provider cookies, account credentials, or usage limits.</p>
+        <p>The developer only receives crash diagnostics or feedback that you choose to share through TestFlight or App Store Connect, and never receives your provider cookies, API keys, account credentials, or usage limits.</p>
       </section>
 
       <section class="card" id="deletion-and-control">
         <h2>5. Data Deletion &amp; Your Controls</h2>
         <ul>
           <li><strong>Sign Out Anytime:</strong> Choosing <em>Sign Out</em> for any provider in Settings immediately deletes its stored session from the Apple Keychain and removes matching website data (cookies, caches, and site storage) from the in-app <code>WKWebView</code> data store. Gemini and Antigravity share one Google session: while one of them is still signed in, the Google website data it needs stays on your device until you sign out of it as well.</li>
+          <li><strong>Remove an API:</strong> Removing an API in Settings immediately deletes its key from the Apple Keychain and its values from the app. To invalidate the key itself, delete it on the provider's website.</li>
           <li><strong>Demo Mode:</strong> When Demo Mode is active, AI Limits generates sample quota data locally on your device and makes no network requests.</li>
-          <li><strong>Uninstalling the App:</strong> Deleting AI Limits from your device removes the app, its widget extension, local settings, and cached usage snapshot in the App Group container. If you want to ensure Keychain items are cleared immediately, sign out of connected providers in Settings before uninstalling.</li>
+          <li><strong>Uninstalling the App:</strong> Deleting AI Limits from your device removes the app, its widget extension, local settings, and cached usage snapshot in the App Group container. If you want to ensure Keychain items are cleared immediately, sign out of connected providers and remove added APIs in Settings before uninstalling.</li>
         </ul>
       </section>
 
       <section class="card" id="disclaimer">
         <h2>6. Independent App Disclaimer</h2>
-        <p>AI Limits is an independent project created by Oleksandr Chernysh. It is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, or Google.</p>
+        <p>AI Limits is an independent project created by Oleksandr Chernysh. It is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, Google, or any other provider shown in the app.</p>
       </section>
 
       <section class="card" id="changes">
@@ -524,13 +605,13 @@
         <h2>8. Contact &amp; Privacy Questions</h2>
         <p>If you have questions about this Privacy Policy or want to report a privacy or security concern, please open an issue on GitHub:</p>
         <p><a href="https://github.com/MajorBobAUT/AILimits/issues" target="_blank" rel="noopener noreferrer">https://github.com/MajorBobAUT/AILimits/issues</a></p>
-        <p class="note">For your own security, never include session cookies, credentials, or private tokens in public GitHub issues.</p>
+        <p class="note">For your own security, never include session cookies, API keys, credentials, or private tokens in public GitHub issues.</p>
       </section>
     </div>
   </main>
 
   <footer>
-    <div>Independent project by Oleksandr Chernysh. Not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, or Google.</div>
+    <div>Independent project by Oleksandr Chernysh. Not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, Google, or any other provider shown in the app.</div>
     <div class="footer-links">
       <a href="./">&larr; Back to AI Limits</a>
       <a href="https://github.com/MajorBobAUT/AILimits" target="_blank" rel="noopener noreferrer">GitHub Repository</a>

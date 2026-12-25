@@ -1030,6 +1030,11 @@
           </article>
         </div>
 
+        <div class="section-head" id="api-keys" style="margin-top: 48px;">
+          <h2>Paid APIs, Too</h2>
+          <p>Add an API key in Settings to see balance, spend or limits next to your subscriptions. Works with OpenAI, Anthropic, OpenRouter, xAI, Mistral AI, DeepSeek, Groq, Kimi, MiniMax, GitHub Copilot, Hugging Face, Vercel AI Gateway, Together AI, Fireworks AI, DeepInfra, Novita AI, ElevenLabs and Stability AI. Some providers require a special key; the app tells you which one.</p>
+        </div>
+
         <div class="feature-strip">
           <div class="mini-feature">
             <strong>Small &amp; Medium Widgets</strong>
@@ -1066,7 +1071,11 @@
             </div>
             <div class="privacy-item">
               <h3>Direct Provider Requests</h3>
-              <p>Your device talks directly over HTTPS to the providers you sign in to — never through a developer backend or proxy server.</p>
+              <p>Your device talks directly over HTTPS to the providers you sign in to or add — never through a developer backend or proxy server.</p>
+            </div>
+            <div class="privacy-item">
+              <h3>API Keys Stay on Your Device</h3>
+              <p>API keys are stored only in this device's Apple Keychain and sent only to the provider they belong to.</p>
             </div>
             <div class="privacy-item">
               <h3>Zero Servers, Zero Tracking</h3>
@@ -1110,7 +1119,7 @@
           <article class="card">
             <span class="step-num">2</span>
             <h3>Try Demo Mode or Sign In</h3>
-            <p>Test the dashboard and widgets immediately with Demo Mode, or open Settings to sign in to Claude, ChatGPT, Google Gemini, or Antigravity.</p>
+            <p>Test the dashboard and widgets immediately with Demo Mode, or open Settings to sign in to Claude, ChatGPT, Google Gemini, or Antigravity, or to add an API key.</p>
           </article>
           <article class="card">
             <span class="step-num">3</span>
@@ -1135,7 +1144,12 @@
 
           <details class="faq-item">
             <summary>Does AI Limits send my data anywhere?</summary>
-            <p>No. There are no developer servers, analytics SDKs, or tracking. Requests go directly from your device to the AI provider you signed in to (such as <code>claude.ai</code> for Claude; <code>chatgpt.com</code> for ChatGPT; <code>accounts.google.com</code> and <code>gemini.google.com</code> for Gemini; and <code>accounts.google.com</code>, <code>myaccount.google.com</code>, <code>antigravity.google.com</code>, and <code>aicode.clients6.google.com</code> for Antigravity — plus any additional subresource hosts loaded by a provider's sign-in page inside the WebView), and your session cookies stay on your device in the in-app browser's local WebKit data store and Apple Keychain. If you submit crash logs or screenshots through TestFlight, those are handled by Apple under TestFlight's standard privacy terms.</p>
+            <p>No. There are no developer servers, analytics SDKs, or tracking. Requests go directly from your device to the AI provider you signed in to (such as <code>claude.ai</code> for Claude; <code>chatgpt.com</code> for ChatGPT; <code>accounts.google.com</code> and <code>gemini.google.com</code> for Gemini; and <code>accounts.google.com</code>, <code>myaccount.google.com</code>, <code>antigravity.google.com</code>, and <code>aicode.clients6.google.com</code> for Antigravity — plus any additional subresource hosts loaded by a provider's sign-in page inside the WebView; for API keys, only that provider's API host, see the <a href="./privacy.html#direct-connections">Privacy Policy</a>), and your session cookies stay on your device in the in-app browser's local WebKit data store and Apple Keychain. If you submit crash logs or screenshots through TestFlight, those are handled by Apple under TestFlight's standard privacy terms.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is it safe to add an API key?</summary>
+            <p>The key is stored only in the Keychain of your device and sent over HTTPS only to its own provider. Use a separate key with the fewest permissions that work. OpenAI and Anthropic share costs only with an admin key, which has far-reaching rights. You can remove an API in Settings at any time, and revoke the key on the provider's website.</p>
           </details>
 
           <details class="faq-item">
@@ -1159,7 +1173,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <div>AI Limits is an independent project by Oleksandr Chernysh and is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, or Google.</div>
+      <div>AI Limits is an independent project by Oleksandr Chernysh and is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, Google, or any other provider shown in the app.</div>
       <div class="footer-links">
         <a href="./privacy.html">Privacy Policy</a>
         <a href="https://github.com/MajorBobAUT/AILimits" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
