@@ -90,8 +90,8 @@ struct ProviderLoginView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            if provider == .claude, phase == .signingIn, browser.popup == nil {
-                emailSignInHint
+            if phase == .signingIn, let signInHint {
+                hintView(signInHint)
                 Divider()
             }
             ZStack {
@@ -101,6 +101,9 @@ struct ProviderLoginView: View {
                     .disabled(phase.blocksInteraction)
                     .accessibilityHidden(browser.popup != nil)
                     .ignoresSafeArea(edges: .bottom)
+                    .overlay {
+                        if browser.popup == nil { loadErrorView }
+                    }
 
                 if let popup = browser.popup {
                     popupView(popup)
@@ -122,7 +125,7 @@ struct ProviderLoginView: View {
             .animation(.smooth(duration: 0.25), value: browser.popups.count)
         }
         .task {
-            browser.load(URLRequest(url: provider.loginURL))
+            browser.load(URLRequest(url: provider.loginURL, timeoutInterval: 30))
             await waitForLogin()
         }
         .task(id: automationRunID) {
@@ -171,7 +174,7 @@ struct ProviderLoginView: View {
     private func popupView(_ popup: WKWebView) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Text(verbatim: browser.popupHost ?? "")
+                Text(verbatim: browser.visibleHost ?? "")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -187,13 +190,41 @@ struct ProviderLoginView: View {
             WebViewContainer(webView: popup)
                 .id(ObjectIdentifier(popup))
                 .ignoresSafeArea(edges: .bottom)
+                .overlay { loadErrorView }
         }
         .background(.background)
     }
 
+    /// The one hint that fits the visible page, if any.
+    private var signInHint: Text? {
+        if browser.visibleHost == LoginBrowser.googleSignInHost {
+            Text("Passkeys don’t work in this app. Choose “Try another way”, then use your password or the prompt on your phone.", comment: "Hint above Google's sign-in page; “Try another way” is Google's button (German: “Andere Option wählen”)")
+        } else if provider == .claude, browser.popup == nil {
+            Text("If Google sign-in doesn’t work, use “Continue with email”.", comment: "Hint above the Claude sign-in page; “Continue with email” is the button on claude.ai")
+        } else {
+            nil
+        }
+    }
+
+    /// Shown instead of a blank page, e.g. when offline.
+    @ViewBuilder
+    private var loadErrorView: some View {
+        if let message = browser.loadError {
+            ContentUnavailableView {
+                Label("Page Couldn’t Be Loaded", systemImage: "wifi.exclamationmark")
+            } description: {
+                Text(verbatim: message)
+            } actions: {
+                Button("Retry") { browser.retryLoading() }
+                    .buttonStyle(.borderedProminent)
+            }
+            .background(.background)
+        }
+    }
+
     /// Sits above the web view rather than over it, so it never covers the site's own controls.
-    private var emailSignInHint: some View {
-        Text("If Google sign-in doesn’t work, use “Continue with email”.", comment: "Hint above the Claude sign-in page; “Continue with email” is the button on claude.ai")
+    private func hintView(_ hint: Text) -> some View {
+        hint
             .font(.footnote)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
@@ -417,7 +448,7 @@ struct ProviderLoginView: View {
         do {
             let limits = try await LimitsService.liveClient(for: provider).fetchLimits()
             return .loaded(limits)
-        } catch ProviderError.notSupportedYet {
+        } catch ProviderError.notSupportedYet, ProviderError.noUsageLimits {
             return .unsupported
         } catch {
             return .notReady
@@ -534,11 +565,13 @@ struct ProviderLoginView: View {
     }
 
     /// Removes the stored session and the provider's website data from the in-app browser.
-    static func signOut(of provider: ProviderID) async {
+    /// Website data still needed by `remaining` (Gemini and Antigravity share the Google session) stays.
+    static func signOut(of provider: ProviderID, remaining: [ProviderID]) async {
         SessionStore.clear(for: provider)
         let store = WKWebsiteDataStore.default()
         let records = await store.dataRecords(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes())
-        let matching = records.filter { record in provider.cookieDomains.contains { record.displayName.hasSuffix($0) } }
+        let domains = provider.cookieDomains(notUsedBy: remaining)
+        let matching = records.filter { record in domains.contains { record.displayName.hasSuffix($0) } }
         await store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), for: matching)
     }
 }
@@ -572,7 +605,8 @@ final class DiscoveryLogger: NSObject, WKScriptMessageHandler {
     static let script = """
     (function() {
       const post = (entry) => { entry.page = location.href; try { window.webkit.messageHandlers.\(handlerName).postMessage(entry); } catch (e) {} };
-      const interesting = (url) => /\\/api\\/|backend-api|batchexecute|usage|limit|quota|rate/i.test(url);
+      // Auth responses carry access tokens and must never reach the log.
+      const interesting = (url) => !/\\/api\\/auth\\//i.test(url) && /\\/api\\/|backend-api|batchexecute|usage|limit|quota|rate/i.test(url);
       const mask = (name, value) => /^authorization$/i.test(name) ? String(value).split(' ')[0] + ' …' : String(value);
       const describeHeaders = (headers) => {
         const parts = [];

@@ -44,7 +44,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Subscriptions")
                 } footer: {
-                    Text("Sign in once in the app. The session is stored only in the Apple Keychain and used to read your usage.")
+                    Text("Sign in once in the app. The session is stored only in the Apple Keychain and used to read your usage. For ChatGPT, these are the Codex limits, not the chat message limits.")
                 }
 
                 Section {

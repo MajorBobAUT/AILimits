@@ -11,8 +11,18 @@ final class LoginBrowser: NSObject {
     /// Open popups, the frontmost one last.
     private(set) var popups: [WKWebView] = []
     private(set) var isLoading = false
-    /// Host shown above the popup, so it's clear whose sign-in page is open.
-    private(set) var popupHost: String?
+    /// Host of the frontmost page, so it's clear whose sign-in page is open.
+    private(set) var visibleHost: String?
+    /// Why the frontmost page couldn't be loaded, e.g. without an internet connection.
+    var loadError: String? { loadFailure.flatMap { $0.webView === (popup ?? webView) ? $0.message : nil } }
+
+    private var loadFailure: LoadFailure?
+
+    private struct LoadFailure {
+        let webView: WKWebView
+        let message: String
+        let url: URL?
+    }
 
     @ObservationIgnored private let configuration: WKWebViewConfiguration
     @ObservationIgnored private var observations: [ObjectIdentifier: [NSKeyValueObservation]] = [:]
@@ -25,10 +35,24 @@ final class LoginBrowser: NSObject {
         super.init()
         // Popups need a tap, as in Safari.
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        // Popups share this script, since they inherit the configuration.
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: Self.passkeyScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        )
     }
 
     func load(_ request: URLRequest) {
         webView.load(request)
+    }
+
+    /// Loads the page again if it never appeared; otherwise returns to the page shown before,
+    /// which may hold a half-filled form.
+    func retryLoading() {
+        guard let failure = loadFailure else { return }
+        loadFailure = nil
+        if failure.webView.backForwardList.currentItem == nil, let url = failure.url {
+            failure.webView.load(URLRequest(url: url))
+        }
     }
 
     func callJavaScript(_ script: String) async throws -> Any? {
@@ -59,6 +83,7 @@ final class LoginBrowser: NSObject {
 
     private func prepare(_ webView: WKWebView) {
         webView.uiDelegate = self
+        webView.navigationDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         #if DEBUG
         webView.isInspectable = true
@@ -76,7 +101,7 @@ final class LoginBrowser: NSObject {
 
     private func updateState() {
         isLoading = (popup ?? webView).isLoading
-        popupHost = popup?.url?.host()
+        visibleHost = (popup ?? webView).url?.host()
     }
 
     private func remove(_ popup: WKWebView) {
@@ -86,6 +111,8 @@ final class LoginBrowser: NSObject {
             observations[ObjectIdentifier(closed)] = nil
             closed.stopLoading()
             closed.uiDelegate = nil
+            closed.navigationDelegate = nil
+            if loadFailure?.webView === closed { loadFailure = nil }
         }
         popups.removeSubrange(index...)
         updateState()
@@ -129,6 +156,51 @@ extension LoginBrowser: WKUIDelegate {
         if action.navigationType == .linkActivated { return true }
         return windowFeatures.width == nil && windowFeatures.height == nil && !ProviderLoginView.isAuthHost(url)
     }
+}
+
+extension LoginBrowser: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        if loadFailure?.webView === webView { loadFailure = nil }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+        let error = error as NSError
+        // Not failures: a newer navigation replaced this one, or WebKit handed it over (code 102).
+        if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled { return }
+        if error.domain == "WebKitErrorDomain", error.code == 102 { return }
+        loadFailure = LoadFailure(webView: webView, message: error.localizedDescription,
+                                  url: error.userInfo[NSURLErrorFailingURLErrorKey] as? URL)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
+}
+
+extension LoginBrowser {
+    static let googleSignInHost = "accounts.google.com"
+
+    /// WebKit advertises passkeys to every page, but in an app they only work for the app's own
+    /// domains. Google would therefore ask for a passkey that can't be used. Reporting passkeys as
+    /// unavailable, limited to Google's sign-in, lets it offer the password or a prompt instead.
+    fileprivate static let passkeyScript = """
+    (function() {
+      if (location.hostname !== '\(googleSignInHost)') { return; }
+      try { delete window.PublicKeyCredential; } catch (e) {}
+      if (!window.CredentialsContainer) { return; }
+      const credentials = CredentialsContainer.prototype;
+      for (const name of ['get', 'create']) {
+        const original = credentials[name];
+        if (typeof original !== 'function') { continue; }
+        credentials[name] = function(options) {
+          if (options && options.publicKey) {
+            return Promise.reject(new DOMException('Passkeys are not available in this app.', 'NotSupportedError'));
+          }
+          return original.apply(this, arguments);
+        };
+      }
+    })();
+    """
 }
 
 /// Shows an existing web view in SwiftUI.

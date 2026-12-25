@@ -464,7 +464,7 @@
         <h2>2. How Sign-In &amp; On-Device Storage Work</h2>
         <p>When you sign in to a supported AI provider in Settings, AI Limits opens that provider's official login page inside an in-app browser (<code>WKWebView</code>). You enter your credentials directly with the provider; AI Limits never reads, intercepts, or stores your password.</p>
         <ul>
-          <li><strong>WebKit &amp; Keychain Session Storage:</strong> After sign-in, session cookies remain locally on your device in the in-app browser's persistent WebKit data store (<code>WKWebsiteDataStore.default()</code>) so sessions can stay synced across refreshes, and cookies belonging to that provider's own domains are copied into the encrypted Apple Data Protection Keychain (with <code>kSecAttrAccessibleAfterFirstUnlock</code> so your widgets can refresh in the background). Rotating session cookies issued by providers (such as Google) are also synced and updated locally in the Keychain. Neither store is sent to the developer, though Apple's encrypted device backups or device-to-device transfers may include Keychain items unless you sign out first.</li>
+          <li><strong>WebKit &amp; Keychain Session Storage:</strong> After sign-in, session cookies remain locally on your device in the in-app browser's persistent WebKit data store (<code>WKWebsiteDataStore.default()</code>) so sessions can stay synced across refreshes, and cookies belonging to that provider's own domains are copied into the encrypted Apple Data Protection Keychain (with <code>kSecAttrAccessibleAfterFirstUnlock</code> so your widgets can refresh in the background). Rotating session cookies issued by providers (such as Google) are also synced and updated locally in the Keychain. For ChatGPT, the app additionally requests a short-lived access token from <code>chatgpt.com</code> to read your Codex usage limits; it is kept in memory only and never stored. None of this is sent to the developer, though Apple's encrypted device backups or device-to-device transfers may include Keychain items unless you sign out first.</li>
           <li><strong>Shared App Group Container:</strong> To keep the app and its Home Screen / Desktop widgets in sync, AI Limits shares Keychain access and the local App Group container <code>group.com.oleksandrchernysh.ailimits</code> exclusively between the app and its widget extension on your device.</li>
           <li><strong>Local Preferences &amp; Cached Quota Snapshot:</strong> Non-secret preferences (which providers are signed in and whether Demo Mode is enabled) are saved locally in <code>UserDefaults</code>. Your latest fetched usage summary (percentages, reset times, fetch timestamp, and any status error) is cached locally on-device in <code>limits-snapshot.json</code> inside the App Group container.</li>
         </ul>
@@ -487,8 +487,8 @@
             <span class="endpoint-hosts"><code>accounts.google.com</code> &middot; <code>myaccount.google.com</code> &middot; <code>antigravity.google.com</code> &middot; <code>aicode.clients6.google.com</code></span>
           </li>
           <li>
-            <span class="endpoint-name">ChatGPT (Coming Soon)</span>
-            <span class="endpoint-hosts"><code>chatgpt.com</code> &middot; <code>openai.com</code> (contacted only if you sign in)</span>
+            <span class="endpoint-name">ChatGPT</span>
+            <span class="endpoint-hosts"><code>chatgpt.com</code> &middot; <code>openai.com</code></span>
           </li>
         </ul>
         <p>During sign-in inside the in-app WebView, provider login and usage pages may also redirect to or load subresources (such as scripts, fonts, identity checks, or anti-bot assets) from additional hosts chosen by that provider.</p>
@@ -504,7 +504,7 @@
       <section class="card" id="deletion-and-control">
         <h2>5. Data Deletion &amp; Your Controls</h2>
         <ul>
-          <li><strong>Sign Out Anytime:</strong> Choosing <em>Sign Out</em> for any provider in Settings immediately deletes its stored session from the Apple Keychain and removes matching website data (cookies, caches, and site storage) from the in-app <code>WKWebView</code> data store.</li>
+          <li><strong>Sign Out Anytime:</strong> Choosing <em>Sign Out</em> for any provider in Settings immediately deletes its stored session from the Apple Keychain and removes matching website data (cookies, caches, and site storage) from the in-app <code>WKWebView</code> data store. Gemini and Antigravity share one Google session: while one of them is still signed in, the Google website data it needs stays on your device until you sign out of it as well.</li>
           <li><strong>Demo Mode:</strong> When Demo Mode is active, AI Limits generates sample quota data locally on your device and makes no network requests.</li>
           <li><strong>Uninstalling the App:</strong> Deleting AI Limits from your device removes the app, its widget extension, local settings, and cached usage snapshot in the App Group container. If you want to ensure Keychain items are cleared immediately, sign out of connected providers in Settings before uninstalling.</li>
         </ul>

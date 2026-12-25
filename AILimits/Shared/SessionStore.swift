@@ -34,6 +34,12 @@ extension ProviderID {
         }
     }
 
+    /// Cookie domains that can be cleared on sign-out without ending the session of `others`.
+    nonisolated func cookieDomains(notUsedBy others: [ProviderID]) -> [String] {
+        let shared = Set(others.flatMap(\.cookieDomains))
+        return cookieDomains.filter { !shared.contains($0) }
+    }
+
     /// Cookies whose presence means the user is signed in.
     nonisolated var sessionCookieNames: Set<String> {
         switch self {

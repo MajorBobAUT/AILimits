@@ -8,17 +8,6 @@ nonisolated protocol AIProviderClient: Sendable {
     func fetchLimits() async throws -> ProviderLimits
 }
 
-/// Placeholder for providers whose subscription usage isn't available yet:
-/// checks the session and reports that no usage data can be read.
-nonisolated struct SessionProviderClient: AIProviderClient {
-    let provider: ProviderID
-
-    func fetchLimits() async throws -> ProviderLimits {
-        guard SessionStore.hasSession(for: provider) else { throw ProviderError.notLoggedIn }
-        throw ProviderError.notSupportedYet
-    }
-}
-
 // MARK: - Shared helpers
 
 /// The provider-side reporting windows: usage reports bucket by UTC day, the week starts Monday 00:00 UTC.
@@ -172,7 +161,7 @@ nonisolated struct LimitsService {
         case .claude: ClaudeWebClient()
         case .gemini: GeminiWebClient()
         case .antigravity: AntigravityWebClient()
-        case .chatGPT: SessionProviderClient(provider: provider)
+        case .chatGPT: ChatGPTWebClient()
         }
     }
 
@@ -262,11 +251,11 @@ extension LimitsSnapshot {
         return LimitsSnapshot(results: results, updatedAt: .now.addingTimeInterval(-120), isDemo: true)
     }
 
-    /// Snapshot with demo limits plus providers whose usage isn't wired up yet, for previews.
+    /// Snapshot with demo limits plus signed-in providers without usage limits, for previews.
     nonisolated static var previewSignedIn: LimitsSnapshot {
         var snapshot = preview
         let unsupported = ProviderID.allCases.filter { !MockProviderClient.supports($0) }
-        snapshot.results += unsupported.map { ProviderResult(provider: $0, limits: nil, error: .notSupportedYet) }
+        snapshot.results += unsupported.map { ProviderResult(provider: $0, limits: nil, error: .noUsageLimits) }
         snapshot.isDemo = false
         return snapshot
     }

@@ -39,6 +39,8 @@ nonisolated enum ProviderError: Error, Codable, Hashable, Sendable, LocalizedErr
     case notLoggedIn
     /// The usage data of this provider isn't wired up yet (step 2 – endpoint discovery).
     case notSupportedYet
+    /// The account works, but its plan reports no usage limits (e.g. ChatGPT without Codex).
+    case noUsageLimits
     case unauthorized
     case forbidden
     case timeout
@@ -51,6 +53,7 @@ nonisolated enum ProviderError: Error, Codable, Hashable, Sendable, LocalizedErr
         switch self {
         case .notLoggedIn: String(localized: "Not signed in")
         case .notSupportedYet: String(localized: "Signed in – usage data isn’t available yet")
+        case .noUsageLimits: String(localized: "Signed in – this account has no Codex usage limits")
         case .unauthorized: String(localized: "Session expired – please sign in again")
         case .forbidden: String(localized: "Access denied by the provider")
         case .timeout: String(localized: "The request timed out")
@@ -65,6 +68,7 @@ nonisolated enum ProviderError: Error, Codable, Hashable, Sendable, LocalizedErr
         switch self {
         case .notLoggedIn: "person.crop.circle.badge.questionmark"
         case .notSupportedYet: "hourglass"
+        case .noUsageLimits: "info.circle"
         case .unauthorized, .forbidden: "lock.fill"
         case .timeout: "clock.badge.exclamationmark"
         case .offline: "wifi.slash"
