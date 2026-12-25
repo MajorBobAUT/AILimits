@@ -253,6 +253,17 @@
         }
       }
     },
+    "If Google sign-in doesn’t work, use “Continue with email”." : {
+      "comment" : "Hint above the Claude sign-in page; “Continue with email” is the button on claude.ai",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls die Google-Anmeldung nicht funktioniert, nutze „Mit E-Mail fortfahren“."
+          }
+        }
+      }
+    },
     "Invalid response from the server" : {
       "localizations" : {
         "de" : {

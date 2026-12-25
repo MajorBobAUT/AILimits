@@ -68,6 +68,7 @@ struct ProviderLoginView: View {
 
         var configuration = WebPage.Configuration()
         configuration.websiteDataStore = .default()
+        configuration.applicationNameForUserAgent = Self.safariUserAgentSuffix
         let contentController = WKUserContentController()
         contentController.addUserScript(WKUserScript(source: SameWindowNavigationDecider.windowOpenScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         #if DEBUG
@@ -82,6 +83,23 @@ struct ProviderLoginView: View {
         _page = State(initialValue: page)
     }
 
+    /// Completes WebKit's default user agent (which already fits iPhone, iPad and Mac) to Safari's.
+    /// claude.ai opens Google sign-in in a popup, which `WebPage` can't show. Only browsers with
+    /// `Safari/…` in their user agent are eligible for its same-window fallback, and claude.ai
+    /// decides on its server whether to offer that, so this alone doesn't guarantee Google sign-in.
+    private static var safariUserAgentSuffix: String {
+        // Safari's version number has matched the OS version since iOS 26 and macOS 26.
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let version = "Version/\(os.majorVersion).\(os.minorVersion)"
+        #if os(iOS)
+        // iPad requests desktop websites by default and identifies itself like a Mac.
+        if UIDevice.current.userInterfaceIdiom != .pad {
+            return "\(version) Mobile/15E148 Safari/604.1"
+        }
+        #endif
+        return "\(version) Safari/605.1.15"
+    }
+
     private var isFinishingManually: Bool { finishTask != nil }
 
     private var showsDoneButton: Bool {
@@ -94,6 +112,10 @@ struct ProviderLoginView: View {
         VStack(spacing: 0) {
             header
             Divider()
+            if provider == .claude, phase == .signingIn {
+                emailSignInHint
+                Divider()
+            }
             ZStack {
                 WebView(page)
                     .allowsHitTesting(!phase.blocksInteraction)
@@ -156,6 +178,18 @@ struct ProviderLoginView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
+    }
+
+    /// Sits above the web view rather than over it, so it never covers the site's own controls.
+    private var emailSignInHint: some View {
+        Text("If Google sign-in doesn’t work, use “Continue with email”.", comment: "Hint above the Claude sign-in page; “Continue with email” is the button on claude.ai")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
     }
 
     /// Blocking overlay shown while the app automatically opens the usage page and verifies limits.
@@ -507,7 +541,9 @@ private final class SameWindowNavigationDecider: WebPage.NavigationDeciding {
 
     /// `window.open` creates a new window without asking the navigation decider, so it's
     /// redirected to the current page as well – except Google account pages: OAuth popups only work
-    /// as real popups and fail with "400 invalid_request" in the main window.
+    /// as real popups and fail with "400 invalid_request" in the main window. `WebPage` has no popups,
+    /// so that call returns `null`. Loading claude.ai's popup URL here instead wouldn't help: the site
+    /// removes the PKCE verifier right after opening the popup, so the sign-in couldn't be completed.
     static let windowOpenScript = """
     (function() {
       const originalOpen = window.open;
