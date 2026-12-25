@@ -61,12 +61,41 @@ struct AILimitsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: LimitsTimelineProvider()) { entry in
             AILimitsWidgetEntryView(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(for: .widget) { WidgetBackground(snapshot: entry.snapshot) }
         }
         .configurationDisplayName("AI Limits")
         .description("Daily and weekly limits of your AI providers at a glance.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabled()
+    }
+}
+
+/// Regular widget background, with the API wash when the small widget is all about one API entry.
+/// The medium widget colors its cards instead.
+private struct WidgetBackground: View {
+    let snapshot: LimitsSnapshot
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.background)
+            if family == .systemSmall, snapshot.mostUtilized?.source.isAPI == true {
+                Rectangle().fill(APIEntryTint.widget)
+            }
+        }
+    }
+}
+
+/// Card background inside the medium widget.
+private struct WidgetCardBackground: View {
+    let isAPI: Bool
+
+    var body: some View {
+        let shape = ConcentricRectangle(corners: .concentric(minimum: 12), isUniform: true)
+        ZStack {
+            shape.fill(.fill.quaternary)
+            if isAPI { shape.fill(APIEntryTint.widget) }
+        }
     }
 }
 
@@ -155,10 +184,15 @@ struct SmallLimitsView: View {
         if let result = entry.snapshot.mostUtilized, let limits = result.limits, let first = limits.sortedWindows.first {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    ProviderIcon(provider: result.provider, size: 22)
-                    Text(result.provider.displayName)
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
+                    ProviderIcon(logo: result.source.logo, size: 22)
+                    // The badge goes below the name: side by side, even short names would be cut off.
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(result.source.displayName)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        if result.source.isAPI { APIBadge(fontSize: 7.5) }
+                    }
                     Spacer(minLength: 0)
                     WidgetRefreshButton()
                 }
@@ -178,8 +212,9 @@ struct SmallLimitsView: View {
                     WidgetWindowCell(window: window, barHeight: 6)
                 }
 
-                // Earliest reset the provider reported, if any.
+                // Earliest reset the provider reported, if any; amounts without a limit don't count next to real limits.
                 if let resetText = limits.sortedWindows
+                    .filter({ !limits.hasFraction || $0.remainingFraction != nil })
                     .compactMap({ window in window.resetDate.map { (window, $0) } })
                     .min(by: { $0.1 < $1.1 })?.0
                     .resetText(relativeTo: entry.date) {
@@ -232,10 +267,11 @@ private struct SingleProviderMediumView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 6) {
-                ProviderIcon(provider: result.provider, size: 20)
-                Text(result.provider.displayName)
+                ProviderIcon(logo: result.source.logo, size: 20)
+                Text(result.source.displayName)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
+                if result.source.isAPI { APIBadge(fontSize: 9) }
                 if result.error != nil {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption2.weight(.semibold))
@@ -254,7 +290,7 @@ private struct SingleProviderMediumView: View {
 
             HStack(spacing: 8) {
                 ForEach(windows) { window in
-                    SingleProviderWindowTile(window: window, referenceDate: entry.date)
+                    SingleProviderWindowTile(window: window, isAPI: result.source.isAPI, referenceDate: entry.date)
                 }
             }
         }
@@ -264,6 +300,7 @@ private struct SingleProviderMediumView: View {
 
 private struct SingleProviderWindowTile: View {
     let window: LimitWindow
+    let isAPI: Bool
     let referenceDate: Date
 
     @Environment(\.widgetRenderingMode) private var renderingMode
@@ -315,10 +352,7 @@ private struct SingleProviderWindowTile: View {
         .padding(.horizontal, 11)
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background {
-            ConcentricRectangle(corners: .concentric(minimum: 12), isUniform: true)
-                .fill(.fill.quaternary)
-        }
+        .background { WidgetCardBackground(isAPI: isAPI) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }
@@ -367,10 +401,11 @@ private struct MediumProviderCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
-                ProviderIcon(provider: result.provider, size: 16)
-                Text(result.provider.displayName)
+                ProviderIcon(logo: result.source.logo, size: 16)
+                Text(result.source.displayName)
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
+                if result.source.isAPI { APIBadge(fontSize: 8) }
                 Spacer(minLength: 2)
                 if result.error != nil {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -388,10 +423,7 @@ private struct MediumProviderCard: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background {
-            ConcentricRectangle(corners: .concentric(minimum: 12), isUniform: true)
-                .fill(.fill.quaternary)
-        }
+        .background { WidgetCardBackground(isAPI: result.source.isAPI) }
     }
 }
 
@@ -486,9 +518,8 @@ private extension LimitsSnapshot {
         ) ?? now.addingTimeInterval(3 * 86_400)
 
         let claude = ProviderResult(
-            provider: .claude,
+            source: .subscription(.claude),
             limits: ProviderLimits(
-                provider: .claude,
                 windows: [
                     LimitWindow(
                         period: .session,
@@ -509,9 +540,8 @@ private extension LimitsSnapshot {
             )
         )
         let gemini = ProviderResult(
-            provider: .gemini,
+            source: .subscription(.gemini),
             limits: ProviderLimits(
-                provider: .gemini,
                 windows: [
                     LimitWindow(
                         period: .session,

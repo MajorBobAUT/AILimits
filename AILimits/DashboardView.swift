@@ -67,7 +67,9 @@ struct DashboardView: View {
         ScrollView {
             LazyVStack(spacing: 14) {
                 ForEach(viewModel.visibleResults) { result in
-                    ProviderCardView(result: result)
+                    ProviderCardView(result: result, isBusy: viewModel.isRefreshing) { connection in
+                        Task { await viewModel.refresh(probing: connection.id) }
+                    }
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))
                 }
             }
@@ -81,13 +83,13 @@ struct DashboardView: View {
     @ViewBuilder
     private var emptyState: some View {
         if viewModel.visibleResults.isEmpty {
-            if viewModel.settings.activeProviders.isEmpty {
+            if viewModel.settings.activeSources.isEmpty {
                 ContentUnavailableView {
-                    Label("Sign In to a Subscription", systemImage: "person.crop.circle.badge.plus")
+                    Label("Connect a Provider", systemImage: "person.crop.circle.badge.plus")
                 } description: {
-                    Text("Sign in once with Claude, ChatGPT, Gemini or Antigravity – the limits then update automatically.")
+                    Text("Sign in once with Claude, ChatGPT, Gemini or Antigravity, or add an API key – the limits then update automatically.")
                 } actions: {
-                    Button("Sign In") { isShowingSettings = true }
+                    Button("Open Settings") { isShowingSettings = true }
                         .buttonStyle(.borderedProminent)
                 }
             } else if viewModel.filter == .critical {

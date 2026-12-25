@@ -48,7 +48,7 @@ nonisolated struct GeminiWebClient: AIProviderClient {
             // A login page or an empty payload means the session is no longer valid.
             throw text.contains("getUsageInfo") ? ProviderError.invalidResponse : ProviderError.unauthorized
         }
-        return ProviderLimits(provider: provider, windows: windows)
+        return ProviderLimits(windows: windows)
     }
 
     /// The response is a stream of JSON chunks (incremental delivery), so the pools are read with a

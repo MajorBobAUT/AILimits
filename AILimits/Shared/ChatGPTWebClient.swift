@@ -41,7 +41,7 @@ nonisolated struct ChatGPTWebClient: AIProviderClient {
         }
         let (data, response) = try await send(request)
         try Self.validate(response)
-        return ProviderLimits(provider: provider, windows: try Self.windows(from: data))
+        return ProviderLimits(windows: try Self.windows(from: data))
     }
 
     private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {

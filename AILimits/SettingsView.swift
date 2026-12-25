@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings sheet: sign in to subscriptions and demo mode – nothing else to configure.
+/// Settings sheet: sign in to subscriptions, add API keys, and demo mode.
 struct SettingsView: View {
     @Bindable var viewModel: DashboardViewModel
     /// Called after a non-discovery sign-in finishes and the login sheet has dismissed, so the
@@ -10,6 +10,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var initialSettings: AppSettings?
     @State private var signingIn: ProviderID?
+    @State private var isAddingAPI = false
+    @State private var editedConnection: APIConnection?
     /// Debug "Open" button: the browser stays open to log the site's requests.
     @State private var isDiscovering = false
     @State private var completedSignInProvider: ProviderID?
@@ -48,11 +50,25 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    ForEach(viewModel.settings.connections) { connection in
+                        Button { editedConnection = connection } label: { connectionRow(connection) }
+                            .buttonStyle(.plain)
+                    }
+                    Button { isAddingAPI = true } label: {
+                        Label("Add API", systemImage: "plus.circle.fill")
+                    }
+                } header: {
+                    Text("API Keys")
+                } footer: {
+                    Text("Shows spend, balance or limits of paid API access. Keys are stored only in the Keychain on this device.")
+                }
+
+                Section {
                     Toggle(isOn: $viewModel.settings.isDemoMode) {
                         Label("Demo Mode", systemImage: "wand.and.stars")
                     }
                 } footer: {
-                    Text("Shows realistic sample data. Turns off automatically when you sign in.")
+                    Text("Shows realistic sample data. Turns off automatically when you sign in or add an API key.")
                 }
 
                 Section {
@@ -69,7 +85,7 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("AI Limits is an independent app and is not affiliated with Anthropic, OpenAI, or Google.")
+                    Text("AI Limits is an independent app and is not affiliated with, endorsed by or sponsored by any of the providers shown. All names and logos belong to their respective owners and only identify the service.")
                 }
             }
             .navigationTitle("Settings")
@@ -82,6 +98,22 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done", systemImage: "checkmark") { dismiss() }
                 }
+            }
+            .sheet(isPresented: $isAddingAPI) { AddAPIView(viewModel: viewModel) }
+            .sheet(item: $editedConnection) { connection in
+                NavigationStack {
+                    APIConnectionForm(viewModel: viewModel, provider: connection.provider, existing: connection) {
+                        editedConnection = nil
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel", systemImage: "xmark") { editedConnection = nil }
+                        }
+                    }
+                }
+                #if os(macOS)
+                .frame(width: 380, height: 560)
+                #endif
             }
             #if os(iOS)
             .fullScreenCover(item: $signingIn, onDismiss: handleLoginDismiss) { provider in
@@ -121,11 +153,29 @@ struct SettingsView: View {
         onSignedIn?(provider)
     }
 
+    private func connectionRow(_ connection: APIConnection) -> some View {
+        HStack(spacing: 12) {
+            ProviderIcon(logo: connection.provider.logo, size: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(connection.displayName)
+                Text(connection.name == nil ? String(localized: connection.provider.summary) : connection.provider.displayName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(.rect)
+    }
+
     private func accountRow(for provider: ProviderID) -> some View {
         let isLoggedIn = viewModel.settings.configuration(for: provider).isLoggedIn
         let showsComingSoon = !provider.isUsageSupported && !isLoggedIn && !Self.allowsUnsupportedSignIn
         return HStack(spacing: 12) {
-            ProviderIcon(provider: provider, size: 28)
+            ProviderIcon(logo: provider.logo, size: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(provider.displayName)
                 if !showsComingSoon {
