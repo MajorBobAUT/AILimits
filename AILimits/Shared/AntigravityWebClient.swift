@@ -56,7 +56,7 @@ nonisolated struct AntigravityWebClient: AIProviderClient {
         guard let root = try? JSONSerialization.jsonObject(with: data) else { throw ProviderError.invalidResponse }
         let windows = Self.windows(in: root)
         guard !windows.isEmpty else { throw ProviderError.invalidResponse }
-        return ProviderLimits(provider: provider, windows: windows)
+        return ProviderLimits(windows: windows)
     }
 
     /// Google's cookie-based API auth: `SAPISIDHASH <ts>_<sha1("<ts> <SAPISID> <origin>")>`,

@@ -39,7 +39,7 @@ nonisolated struct ClaudeWebClient: AIProviderClient {
             windows.append(LimitWindow(period: .weekly, unit: .percent, used: utilization, limit: 100, resetDate: week.resets_at))
         }
         guard !windows.isEmpty else { throw ProviderError.invalidResponse }
-        return ProviderLimits(provider: provider, windows: windows)
+        return ProviderLimits(windows: windows)
     }
 
     /// The active organization: from the `lastActiveOrg` cookie, otherwise the first chat organization.

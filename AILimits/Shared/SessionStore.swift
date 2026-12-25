@@ -116,11 +116,11 @@ nonisolated enum SessionStore {
         let relevant = cookies.filter { provider.matchesCookieDomain($0.domain) }
             .map(StoredCookie.init)
         guard let data = try? JSONEncoder().encode(relevant), let json = String(data: data, encoding: .utf8) else { return }
-        KeychainStore.setToken(json, for: provider)
+        KeychainStore.setToken(json, for: provider.rawValue)
     }
 
     static func cookies(for provider: ProviderID) -> [StoredCookie] {
-        guard let json = KeychainStore.token(for: provider), let data = json.data(using: .utf8),
+        guard let json = KeychainStore.token(for: provider.rawValue), let data = json.data(using: .utf8),
               let cookies = try? JSONDecoder().decode([StoredCookie].self, from: data) else { return [] }
         return cookies.filter { !$0.isExpired }
     }
@@ -139,7 +139,7 @@ nonisolated enum SessionStore {
             merged.append(cookie)
         }
         guard let data = try? JSONEncoder().encode(merged), let json = String(data: data, encoding: .utf8) else { return }
-        KeychainStore.setToken(json, for: provider)
+        KeychainStore.setToken(json, for: provider.rawValue)
     }
 
     /// Keeps rotating session cookies (Google renews them frequently) by taking over `Set-Cookie` headers.
@@ -151,7 +151,7 @@ nonisolated enum SessionStore {
     }
 
     static func clear(for provider: ProviderID) {
-        KeychainStore.deleteToken(for: provider)
+        KeychainStore.deleteToken(for: provider.rawValue)
     }
 
     /// `Cookie` header value for a request to `url`.

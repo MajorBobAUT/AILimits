@@ -29,6 +29,9 @@ extension Color {
 /// Deliberately uses a solid grouped background instead of Liquid Glass to keep content legible.
 struct ProviderCardView: View {
     let result: ProviderResult
+    var isBusy = false
+    /// Runs a rate-limit check that costs a few tokens, for connections that offer nothing else.
+    var onProbe: ((APIConnection) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -45,6 +48,10 @@ struct ProviderCardView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if let connection = result.source.connection, connection.requiresPaidProbe, let onProbe {
+                probeFooter(connection, onProbe: onProbe)
+            }
+
             if let error = result.error {
                 Label(error.localizedDescription, systemImage: error.symbolName)
                     .font(.footnote)
@@ -52,16 +59,36 @@ struct ProviderCardView: View {
             }
         }
         .padding(16)
-        .background(Color.cardBackground, in: .rect(cornerRadius: 24, style: .continuous))
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color.cardBackground)
+                .overlay {
+                    if result.source.isAPI {
+                        RoundedRectangle(cornerRadius: 24, style: .continuous).fill(APIEntryTint())
+                    }
+                }
+        }
         .accessibilityElement(children: .contain)
     }
 
     private var header: some View {
         HStack(spacing: 12) {
-            ProviderIcon(provider: result.provider)
-            Text(result.provider.displayName)
-                .font(.headline)
-            Spacer()
+            ProviderIcon(logo: result.source.logo)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 6) {
+                    Text(result.source.displayName)
+                        .font(.headline)
+                        .lineLimit(1)
+                    if result.source.isAPI { APIBadge() }
+                }
+                // With a name of its own, the card still says which provider it is.
+                if let connection = result.source.connection, connection.name != nil {
+                    Text(connection.provider.displayName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
             if let limits = result.limits, limits.hasFraction {
                 Text(LimitWindow.remainingText(limits.minRemaining))
                     .font(.subheadline.weight(.semibold))
@@ -73,6 +100,27 @@ struct ProviderCardView: View {
                     .background(limits.level.color.opacity(0.15), in: .capsule)
                     .accessibilityLabel(LimitWindow.remainingText(limits.minRemaining))
             }
+        }
+    }
+}
+
+extension ProviderCardView {
+    private func probeFooter(_ connection: APIConnection, onProbe: @escaping (APIConnection) -> Void) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                if let limits = result.limits {
+                    Text("Checked \(limits.fetchedAt.formatted(.relative(presentation: .named)))", comment: "When the rate limits were last checked, e.g. 'Checked 5 minutes ago'")
+                    if let note = limits.note { Text(verbatim: note) }
+                }
+                Text("Each check costs a few tokens")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            Spacer()
+            Button("Check Now") { onProbe(connection) }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(isBusy)
         }
     }
 }

@@ -19,16 +19,44 @@ nonisolated struct ProviderConfiguration: Codable, Hashable, Sendable, Identifia
 nonisolated struct AppSettings: Codable, Hashable, Sendable {
     var isDemoMode: Bool = true
     var providers: [ProviderConfiguration] = ProviderID.allCases.map { ProviderConfiguration(provider: $0) }
+    /// API keys the user added, in the order they were added.
+    var connections: [APIConnection] = []
 
-    /// Providers shown on the dashboard: demo data in demo mode, otherwise those the user signed in to.
-    var activeProviders: [ProviderConfiguration] {
-        isDemoMode ? providers.filter { MockProviderClient.supports($0.provider) } : providers.filter(\.isLoggedIn)
+    /// Everything shown on the dashboard, in display order: demo data in demo mode,
+    /// otherwise the signed-in subscriptions followed by the API connections.
+    var activeSources: [LimitSource] {
+        guard !isDemoMode else { return DemoData.sources }
+        let order = ProviderID.allCases
+        return providers.filter(\.isLoggedIn).map(\.provider)
+            .sorted { (order.firstIndex(of: $0) ?? 0) < (order.firstIndex(of: $1) ?? 0) }
+            .map(LimitSource.subscription)
+            + connections.map(LimitSource.api)
     }
 
-    var hasAnyLogin: Bool { providers.contains(where: \.isLoggedIn) }
+    /// Whether the user signed in anywhere or added a key.
+    var hasAnySource: Bool { providers.contains(where: \.isLoggedIn) || !connections.isEmpty }
 
     func configuration(for provider: ProviderID) -> ProviderConfiguration {
         providers.first { $0.provider == provider } ?? ProviderConfiguration(provider: provider)
+    }
+}
+
+nonisolated extension AppSettings {
+    private enum CodingKeys: String, CodingKey {
+        case isDemoMode, providers, connections
+    }
+
+    /// Settings of earlier versions have no `connections`. A connection this version can't read
+    /// (e.g. after a downgrade) is skipped instead of discarding all settings.
+    init(from decoder: any Decoder) throws {
+        struct Lossy: Decodable {
+            var connection: APIConnection?
+            init(from decoder: any Decoder) throws { connection = try? APIConnection(from: decoder) }
+        }
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        isDemoMode = try container.decode(Bool.self, forKey: .isDemoMode)
+        providers = try container.decode([ProviderConfiguration].self, forKey: .providers)
+        connections = try container.decodeIfPresent([Lossy].self, forKey: .connections)?.compactMap(\.connection) ?? []
     }
 }
 
@@ -43,6 +71,17 @@ nonisolated enum ProviderError: Error, Codable, Hashable, Sendable, LocalizedErr
     case noUsageLimits
     case unauthorized
     case forbidden
+    /// The provider rejected the API key.
+    case invalidKey
+    /// The key works but may not read usage data.
+    case missingPermission
+    /// The API key is no longer in the Keychain.
+    case missingKey
+    /// The team or account ID doesn't exist or doesn't belong to the key.
+    case accountNotFound
+    /// The key works, but the provider has no values for this account.
+    case noUsageData
+    case rateLimited
     case timeout
     case offline
     case invalidResponse
@@ -56,6 +95,12 @@ nonisolated enum ProviderError: Error, Codable, Hashable, Sendable, LocalizedErr
         case .noUsageLimits: String(localized: "Signed in – this account has no Codex usage limits")
         case .unauthorized: String(localized: "Session expired – please sign in again")
         case .forbidden: String(localized: "Access denied by the provider")
+        case .invalidKey: String(localized: "The provider rejected this API key")
+        case .missingPermission: String(localized: "This key isn’t allowed to read usage data")
+        case .missingKey: String(localized: "API key missing – please enter it again in Settings")
+        case .accountNotFound: String(localized: "Team ID not found for this key")
+        case .noUsageData: String(localized: "The provider reports no usage data for this account")
+        case .rateLimited: String(localized: "Too many requests – please try again later")
         case .timeout: String(localized: "The request timed out")
         case .offline: String(localized: "No internet connection")
         case .invalidResponse: String(localized: "Invalid response from the server")
@@ -68,9 +113,11 @@ nonisolated enum ProviderError: Error, Codable, Hashable, Sendable, LocalizedErr
         switch self {
         case .notLoggedIn: "person.crop.circle.badge.questionmark"
         case .notSupportedYet: "hourglass"
-        case .noUsageLimits: "info.circle"
-        case .unauthorized, .forbidden: "lock.fill"
-        case .timeout: "clock.badge.exclamationmark"
+        case .noUsageLimits, .noUsageData: "info.circle"
+        case .unauthorized, .forbidden, .missingPermission: "lock.fill"
+        case .invalidKey, .missingKey: "key.slash"
+        case .accountNotFound: "person.crop.circle.badge.questionmark"
+        case .timeout, .rateLimited: "clock.badge.exclamationmark"
         case .offline: "wifi.slash"
         case .invalidResponse, .server, .unknown: "exclamationmark.triangle.fill"
         }
@@ -91,6 +138,16 @@ nonisolated enum ProviderError: Error, Codable, Hashable, Sendable, LocalizedErr
             self = .invalidResponse
         } else {
             self = .unknown(error.localizedDescription)
+        }
+    }
+
+    /// Maps the HTTP status code of an API-key request to an error, or `nil` for success.
+    init?(apiStatusCode: Int) {
+        switch apiStatusCode {
+        case 401: self = .invalidKey
+        case 403: self = .missingPermission
+        case 429: self = .rateLimited
+        default: self.init(statusCode: apiStatusCode)
         }
     }
 

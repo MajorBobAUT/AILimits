@@ -12,16 +12,22 @@ nonisolated enum LimitPeriod: String, Codable, Sendable {
     case weekly
     case monthly
     case minute
+    /// A fixed total that never resets, e.g. the lifetime spending cap of an API key.
+    case total
+    /// Money or credits still available right now – not a window, so `used` holds the amount left.
+    case balance
 }
 
 /// What a window is counted in.
 nonisolated enum LimitUnit: String, Codable, Sendable {
     /// Utilization in percent as reported by the provider (`used` 0–100, `limit` 100).
     case percent
-    /// Cost in US dollars.
-    case usd
+    /// An amount of money in `LimitWindow.currencyCode`.
+    case money = "usd"
     case tokens
     case requests
+    /// Credits of the provider's own unit.
+    case credits
 }
 
 // MARK: - Traffic-light level
@@ -69,18 +75,24 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
     /// Model group the window belongs to, for providers with separate quotas per group
     /// (e.g. Antigravity: "Gemini", "Claude & GPT"). Shown in front of the title.
     var group: String?
+    /// ISO 4217 code for `.money`; US dollars if the provider doesn't report another currency.
+    var currency: String?
 
-    var id: String { [group, period.rawValue, unit.rawValue].compactMap { $0 }.joined(separator: "-") }
+    var currencyCode: String { currency ?? "USD" }
+
+    var id: String { [group, period.rawValue, unit.rawValue, currency].compactMap { $0 }.joined(separator: "-") }
 
     /// Display order: session, day, week, month, then the rate limits.
     var sortKey: Int {
         switch (period, unit) {
+        case (.balance, _): -1
         case (.session, _): 0
         case (.daily, _): 1
         case (.weekly, _): 2
         case (.monthly, _): 3
-        case (.minute, .requests): 4
-        default: 5
+        case (.total, _): 4
+        case (.minute, .requests): 5
+        default: 6
         }
     }
 
@@ -100,6 +112,12 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
 
     private var periodTitle: String {
         switch (period, unit) {
+        case (.balance, _): String(localized: "Balance", comment: "Prepaid credit still available with an API provider")
+        case (.daily, .money): String(localized: "Spent Today", comment: "API cost of the current day")
+        case (.weekly, .money): String(localized: "Spent This Week", comment: "API cost of the current week")
+        case (.monthly, .money): String(localized: "Spent This Month", comment: "API cost of the current month")
+        case (.daily, .requests): String(localized: "Requests per Day")
+        case (.total, _): String(localized: "Total Limit", comment: "Fixed cap that never resets, e.g. of an API key")
         case (.session, _): String(localized: "Current Session", comment: "Rolling usage window of a subscription, e.g. 5 hours")
         case (.daily, _): String(localized: "Today", comment: "Usage of the current day")
         case (.weekly, _): String(localized: "This Week", comment: "Usage of the current week")
@@ -114,6 +132,9 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
 
     private var compactPeriodTitle: String {
         switch (period, unit) {
+        case (.balance, _): String(localized: "Balance", comment: "Prepaid credit still available with an API provider")
+        case (.daily, .requests): String(localized: "Requests/day", comment: "Short label for requests per day")
+        case (.total, _): String(localized: "Total", comment: "Short label for a fixed cap that never resets")
         case (.session, _): String(localized: "Session", comment: "Short label for the current usage session")
         case (.daily, _): String(localized: "Today", comment: "Usage of the current day")
         case (.weekly, _): String(localized: "Week", comment: "Short label for the current week")
@@ -128,7 +149,7 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
         if let remainingFraction {
             return Self.remainingText(remainingFraction)
         }
-        return Self.format(used, unit: unit)
+        return format(used)
     }
 
     /// "80 % left"
@@ -142,10 +163,10 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
         switch unit {
         case .percent:
             return nil
-        case .usd:
+        case .money:
             var parts: [String] = []
             if let limit {
-                parts.append(String(localized: "\(Self.format(used, unit: .usd)) of \(Self.format(limit, unit: .usd))", comment: "Cost against budget, e.g. '$3.42 of $10.00'"))
+                parts.append(String(localized: "\(format(used)) of \(format(limit))", comment: "Cost against budget, e.g. '$3.42 of $10.00'"))
             }
             if let tokenCount {
                 parts.append(String(localized: "\(Self.format(tokenCount, unit: .tokens)) tokens", comment: "Total tokens, e.g. '1.2M tokens'"))
@@ -154,6 +175,10 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
         case .tokens:
             guard let limit else { return nil }
             return String(localized: "\(Self.format(used, unit: .tokens)) / \(Self.format(limit, unit: .tokens)) tokens", comment: "Used / total tokens")
+        case .credits:
+            guard let limit else { return nil }
+            let usedText = Self.format(used, unit: .credits, showsUnit: false)
+            return String(localized: "\(usedText) of \(format(limit))", comment: "Cost against budget, e.g. '$3.42 of $10.00'")
         case .requests:
             guard let limit else { return nil }
             return String(localized: "\(Self.format(used, unit: .requests)) / \(Self.format(limit, unit: .requests)) requests", comment: "Used / total requests")
@@ -165,6 +190,8 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
     func resetText(relativeTo now: Date = .now) -> String? {
         guard let resetDate else { return nil }
         let seconds = resetDate.timeIntervalSince(now)
+        // Rate limits are a momentary reading; once the minute is over, its reset time means nothing.
+        if period == .minute, seconds < 1 { return nil }
         guard seconds >= 1 else {
             return String(localized: "Resets soon", comment: "Limit resets in a moment")
         }
@@ -186,6 +213,7 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
     func compactResetText(relativeTo now: Date = .now) -> String? {
         guard let resetDate else { return nil }
         let seconds = resetDate.timeIntervalSince(now)
+        if period == .minute, seconds < 1 { return nil }
         guard seconds >= 60 else {
             return String(localized: "Soon", comment: "Compact reset time when a limit resets in under a minute")
         }
@@ -201,12 +229,24 @@ nonisolated struct LimitWindow: Codable, Hashable, Sendable, Identifiable {
         return String(localized: "in \(countdown)", comment: "Compact countdown until a limit resets, e.g. 'in 2h 13m'")
     }
 
-    static func format(_ value: Double, unit: LimitUnit) -> String {
+    private func format(_ value: Double) -> String {
+        Self.format(value, unit: unit, currencyCode: currencyCode)
+    }
+
+    private static func creditsText(_ value: Double, showsUnit: Bool) -> String {
+        let number = value.formatted(.number.precision(.fractionLength(0...(abs(value) < 100 ? 1 : 0))))
+        guard showsUnit else { return number }
+        return String(localized: "\(number) credits", comment: "Amount in the provider's own credits, e.g. '4,120 credits'")
+    }
+
+    static func format(_ value: Double, unit: LimitUnit, currencyCode: String = "USD", showsUnit: Bool = true) -> String {
         switch unit {
         case .percent:
             (value / 100).formatted(.percent.precision(.fractionLength(0)))
-        case .usd:
-            value.formatted(.currency(code: "USD").precision(.fractionLength(2)))
+        case .money:
+            value.formatted(.currency(code: currencyCode).precision(.fractionLength(2)))
+        case .credits:
+            creditsText(value, showsUnit: showsUnit)
         case .tokens, .requests:
             value.formatted(.number.precision(.fractionLength(0...1)).notation(.compactName))
         }
@@ -233,21 +273,12 @@ nonisolated enum ProviderID: String, Codable, Sendable, CaseIterable, Identifiab
         }
     }
 
-    var symbolName: String {
+    var logo: ProviderLogo {
         switch self {
-        case .claude: "asterisk"
-        case .chatGPT: "bubble.left.and.text.bubble.right.fill"
-        case .gemini: "sparkles"
-        case .antigravity: "atom"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .claude: Color(red: 0.85, green: 0.47, blue: 0.34)
-        case .chatGPT: .teal
-        case .gemini: .blue
-        case .antigravity: .indigo
+        case .claude: .claude
+        case .chatGPT: .openAI
+        case .gemini: .gemini
+        case .antigravity: .antigravity
         }
     }
 
@@ -261,9 +292,10 @@ nonisolated enum ProviderID: String, Codable, Sendable, CaseIterable, Identifiab
 
 /// The values returned by one `AIProviderClient`.
 nonisolated struct ProviderLimits: Codable, Hashable, Sendable {
-    var provider: ProviderID
     var windows: [LimitWindow]
     var fetchedAt: Date = .now
+    /// What the values refer to, if not the whole account (the model of a rate-limit check).
+    var note: String?
 
     /// Windows in display order: grouped by model group (in the provider's order), then by period.
     var sortedWindows: [LimitWindow] {
@@ -287,11 +319,17 @@ nonisolated struct ProviderLimits: Codable, Hashable, Sendable {
 
 /// The result for one provider in a snapshot – may contain stale values plus an error.
 nonisolated struct ProviderResult: Codable, Hashable, Sendable, Identifiable {
-    var provider: ProviderID
+    var source: LimitSource
     var limits: ProviderLimits?
     var error: ProviderError?
 
-    var id: ProviderID { provider }
+    /// `source` is stored under the key earlier versions used for the provider.
+    private enum CodingKeys: String, CodingKey {
+        case source = "provider"
+        case limits, error
+    }
+
+    var id: String { source.id }
 
     var level: UsageLevel { limits?.level ?? .normal }
     var maxFraction: Double { limits?.maxFraction ?? 0 }

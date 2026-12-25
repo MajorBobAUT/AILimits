@@ -149,7 +149,7 @@ struct ProviderLoginView: View {
 
             Spacer()
             HStack(spacing: 8) {
-                ProviderIcon(provider: provider, size: 22)
+                ProviderIcon(logo: provider.logo, size: 22)
                 Text(provider.displayName)
                     .font(.headline)
                 if (browser.isLoading || isFinishingManually) && !phase.blocksInteraction {
@@ -242,7 +242,7 @@ struct ProviderLoginView: View {
                 .ignoresSafeArea(edges: .bottom)
 
             VStack(spacing: 14) {
-                ProviderIcon(provider: provider, size: 40)
+                ProviderIcon(logo: provider.logo, size: 40)
 
                 switch phase {
                 case .automating(let step):

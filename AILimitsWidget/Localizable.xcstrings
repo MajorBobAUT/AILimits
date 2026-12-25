@@ -35,6 +35,16 @@
         }
       }
     },
+    "%@ credits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Credits"
+          }
+        }
+      }
+    },
     "%@ left" : {
       "comment" : "Remaining share of a limit, e.g. '80 % left'",
       "localizations" : {
@@ -84,8 +94,38 @@
         }
       }
     },
+    "Added with an API key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per API-Schlüssel hinzugefügt"
+          }
+        }
+      }
+    },
     "AI Limits" : {
       "shouldTranslate" : false
+    },
+    "API key missing – please enter it again in Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Schlüssel fehlt – bitte in den Einstellungen neu eingeben"
+          }
+        }
+      }
+    },
+    "Balance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guthaben"
+          }
+        }
+      }
     },
     "Current Session" : {
       "comment" : "Rolling usage window of a subscription, e.g. 5 hours",
@@ -135,6 +175,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ungültige Antwort vom Server"
+          }
+        }
+      }
+    },
+    "Key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel"
           }
         }
       }
@@ -221,12 +271,32 @@
         }
       }
     },
+    "Requests per Day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfragen pro Tag"
+          }
+        }
+      }
+    },
     "Requests per Minute" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anfragen pro Minute"
+          }
+        }
+      }
+    },
+    "Requests/day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfragen/Tag"
           }
         }
       }
@@ -338,12 +408,82 @@
         }
       }
     },
+    "Spent This Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben diesen Monat"
+          }
+        }
+      }
+    },
+    "Spent This Week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben diese Woche"
+          }
+        }
+      }
+    },
+    "Spent Today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben heute"
+          }
+        }
+      }
+    },
+    "Team ID not found for this key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Team-ID für diesen Schlüssel nicht gefunden"
+          }
+        }
+      }
+    },
+    "The provider rejected this API key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Anbieter hat diesen API-Schlüssel abgelehnt"
+          }
+        }
+      }
+    },
+    "The provider reports no usage data for this account" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Anbieter meldet für dieses Konto keine Nutzungsdaten"
+          }
+        }
+      }
+    },
     "The request timed out" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeitüberschreitung"
+          }
+        }
+      }
+    },
+    "This key isn’t allowed to read usage data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schlüssel darf keine Nutzungsdaten lesen"
           }
         }
       }
@@ -398,6 +538,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tokens/Min."
+          }
+        }
+      }
+    },
+    "Too many requests – please try again later" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Anfragen – bitte später erneut versuchen"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt"
+          }
+        }
+      }
+    },
+    "Total Limit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamtlimit"
           }
         }
       }

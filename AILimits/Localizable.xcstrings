@@ -46,6 +46,16 @@
         }
       }
     },
+    "%@ credits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Credits"
+          }
+        }
+      }
+    },
     "%@ left" : {
       "comment" : "Remaining share of a limit, e.g. '80 % left'",
       "localizations" : {
@@ -85,12 +95,72 @@
         }
       }
     },
+    "A regular API key is enough." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein normaler API-Schlüssel genügt."
+          }
+        }
+      }
+    },
+    "A regular API key is enough. Groq reports limits only together with a model request." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein normaler API-Schlüssel genügt. Groq meldet Limits nur zusammen mit einer Modellanfrage."
+          }
+        }
+      }
+    },
+    "A regular API key is enough. If your organization doesn’t let you see its budget, only the limits of this key are shown." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein normaler API-Schlüssel genügt. Falls du das Budget deiner Organisation nicht sehen darfst, werden nur die Limits dieses Schlüssels angezeigt."
+          }
+        }
+      }
+    },
+    "A regular API key is enough. Keys of the international and the Chinese platform are separate." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein normaler API-Schlüssel genügt. Die Schlüssel der internationalen und der chinesischen Plattform sind getrennt."
+          }
+        }
+      }
+    },
+    "A regular API key is enough. The first account the key can access is shown." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein normaler API-Schlüssel genügt. Angezeigt wird das erste Konto, auf das der Schlüssel Zugriff hat."
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Über"
+          }
+        }
+      }
+    },
+    "Access" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugang"
           }
         }
       }
@@ -105,15 +175,45 @@
         }
       }
     },
-    "AI Limits" : {
-      "shouldTranslate" : false
-    },
-    "AI Limits is an independent app and is not affiliated with Anthropic, OpenAI, or Google." : {
+    "Add API" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI Limits ist eine unabhängige App und steht in keiner Verbindung zu Anthropic, OpenAI oder Google."
+            "value" : "API hinzufügen"
+          }
+        }
+      }
+    },
+    "Added with an API key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per API-Schlüssel hinzugefügt"
+          }
+        }
+      }
+    },
+    "AI credits used this month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbrauchte AI-Credits im Monat"
+          }
+        }
+      }
+    },
+    "AI Limits" : {
+      "shouldTranslate" : false
+    },
+    "AI Limits is an independent app and is not affiliated with, endorsed by or sponsored by any of the providers shown. All names and logos belong to their respective owners and only identify the service." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Limits ist eine unabhängige App und steht in keiner Verbindung zu den gezeigten Anbietern, wird von ihnen weder unterstützt noch gesponsert. Alle Namen und Logos gehören ihren jeweiligen Inhabern und dienen nur zur Kennzeichnung des Dienstes."
           }
         }
       }
@@ -139,6 +239,96 @@
         }
       }
     },
+    "An AI Gateway API key is enough." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein API-Schlüssel für AI Gateway genügt."
+          }
+        }
+      }
+    },
+    "Any API key works. Organization members see only the values of their key, not the account balance." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder API-Schlüssel funktioniert. Mitglieder einer Organisation sehen nur die Werte ihres Schlüssels, nicht das Guthaben des Kontos."
+          }
+        }
+      }
+    },
+    "API Key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Schlüssel"
+          }
+        }
+      }
+    },
+    "API key missing – please enter it again in Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Schlüssel fehlt – bitte in den Einstellungen neu eingeben"
+          }
+        }
+      }
+    },
+    "API Keys" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Schlüssel"
+          }
+        }
+      }
+    },
+    "Balance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guthaben"
+          }
+        }
+      }
+    },
+    "Balance and Token Pass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guthaben und Token Pass"
+          }
+        }
+      }
+    },
+    "Balance, monthly spend and limit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guthaben, Monatsausgaben und Limit"
+          }
+        }
+      }
+    },
+    "Balance, spend and key limit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guthaben, Ausgaben und Schlüssellimit"
+          }
+        }
+      }
+    },
     "Beta Support & Feedback" : {
       "localizations" : {
         "de" : {
@@ -155,6 +345,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Check and Add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen und hinzufügen"
+          }
+        }
+      }
+    },
+    "Check and Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen und sichern"
+          }
+        }
+      }
+    },
+    "Check Now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt prüfen"
+          }
+        }
+      }
+    },
+    "Checked %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geprüft: %@"
+          }
+        }
+      }
+    },
+    "China" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China"
           }
         }
       }
@@ -179,12 +419,112 @@
         }
       }
     },
+    "Connect a Provider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbieter verbinden"
+          }
+        }
+      }
+    },
+    "Costs require an admin key (sk-admin-…), which only organization owners can create. If possible, restrict it to reading usage. A regular key only shows rate limits." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Kosten ist ein Admin-Schlüssel (sk-admin-…) nötig, den nur Inhaber der Organisation erstellen können. Beschränke ihn nach Möglichkeit auf das Lesen der Nutzung. Ein normaler Schlüssel zeigt nur Ratenlimits."
+          }
+        }
+      }
+    },
+    "Costs require an admin key (sk-ant-admin…). It can manage your whole organization and can’t be restricted, so set an expiration date. A regular key only shows rate limits." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Kosten ist ein Admin-Schlüssel (sk-ant-admin…) nötig. Er kann deine ganze Organisation verwalten und lässt sich nicht einschränken – lege deshalb ein Ablaufdatum fest. Ein normaler Schlüssel zeigt nur Ratenlimits."
+          }
+        }
+      }
+    },
     "Couldn’t read limits automatically." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limits konnten nicht automatisch ausgelesen werden."
+          }
+        }
+      }
+    },
+    "Create a fine-grained personal access token with the account permission “Plan: Read-only”. This covers Copilot plans you pay for yourself, not those from an organization." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle ein „Fine-grained personal access token“ mit der Kontoberechtigung „Plan: Read-only“. Das gilt für selbst bezahlte Copilot-Abos, nicht für solche einer Organisation."
+          }
+        }
+      }
+    },
+    "Create a fine-grained token that may only read billing data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle ein „Fine-grained“-Token, das nur Abrechnungsdaten lesen darf."
+          }
+        }
+      }
+    },
+    "Create a Key at %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel bei %@ erstellen"
+          }
+        }
+      }
+    },
+    "Create a key with only the “billing:read” scope." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle einen Schlüssel, der nur die Berechtigung „billing:read“ hat."
+          }
+        }
+      }
+    },
+    "Create a restricted key with only the “User: Read” permission." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle einen eingeschränkten Schlüssel, der nur die Berechtigung „User: Read“ hat."
+          }
+        }
+      }
+    },
+    "Credit balance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit-Guthaben"
+          }
+        }
+      }
+    },
+    "Credits used and quota" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbrauchte Credits und Kontingent"
           }
         }
       }
@@ -242,6 +582,16 @@
         }
       }
     },
+    "Each check costs a few tokens" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Prüfung kostet einige Tokens"
+          }
+        }
+      }
+    },
     "Fetches the current daily and weekly limits of all enabled AI providers." : {
       "localizations" : {
         "de" : {
@@ -274,12 +624,32 @@
         }
       }
     },
+    "International" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "International"
+          }
+        }
+      }
+    },
     "Invalid response from the server" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ungültige Antwort vom Server"
+          }
+        }
+      }
+    },
+    "Key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel"
           }
         }
       }
@@ -305,6 +675,16 @@
         }
       }
     },
+    "M Plan: session and week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M Plan: Sitzung und Woche"
+          }
+        }
+      }
+    },
     "Month" : {
       "comment" : "Short label for the current month",
       "localizations" : {
@@ -312,6 +692,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monat"
+          }
+        }
+      }
+    },
+    "Monthly Budget (USD)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatsbudget (USD)"
+          }
+        }
+      }
+    },
+    "Monthly budget and key limits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatsbudget und Schlüssellimits"
+          }
+        }
+      }
+    },
+    "Monthly Credits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credits pro Monat"
+          }
+        }
+      }
+    },
+    "Monthly spend and limit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatsausgaben und Limit"
+          }
+        }
+      }
+    },
+    "Name (optional)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (optional)"
           }
         }
       }
@@ -356,6 +786,16 @@
         }
       }
     },
+    "None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keines"
+          }
+        }
+      }
+    },
     "Not signed in" : {
       "localizations" : {
         "de" : {
@@ -382,6 +822,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch nicht aktualisiert"
+          }
+        }
+      }
+    },
+    "Only providers whose API reports usage, balance or limits are listed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgeführt sind nur Anbieter, deren API Nutzung, Guthaben oder Limits meldet."
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
           }
         }
       }
@@ -417,6 +887,16 @@
         }
       }
     },
+    "Platform" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plattform"
+          }
+        }
+      }
+    },
     "Please wait – this happens automatically." : {
       "localizations" : {
         "de" : {
@@ -447,12 +927,32 @@
         }
       }
     },
+    "Rate limits per day and minute" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratenlimits pro Tag und Minute"
+          }
+        }
+      }
+    },
     "Reading limits…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limits werden abgerufen …"
+          }
+        }
+      }
+    },
+    "Reading rate limits sends a tiny model request that costs a few tokens. This happens now and whenever you tap “Check Now”, never automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Lesen der Ratenlimits wird eine winzige Modellanfrage gesendet, die einige Tokens kostet. Das passiert jetzt und immer, wenn du auf „Jetzt prüfen“ tippst, nie automatisch."
           }
         }
       }
@@ -477,12 +977,42 @@
         }
       }
     },
+    "Remove API" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API entfernen"
+          }
+        }
+      }
+    },
+    "Remove this API?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese API entfernen?"
+          }
+        }
+      }
+    },
     "Report a Bug" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fehler melden"
+          }
+        }
+      }
+    },
+    "Requests per Day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfragen pro Tag"
           }
         }
       }
@@ -497,6 +1027,16 @@
         }
       }
     },
+    "Requests/day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfragen/Tag"
+          }
+        }
+      }
+    },
     "Requests/min" : {
       "comment" : "Short label for requests per minute",
       "localizations" : {
@@ -504,6 +1044,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anfr./Min."
+          }
+        }
+      }
+    },
+    "Requires a management key (Settings → Management Keys) and your team ID. Regular API keys can’t read billing data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt einen Management-Schlüssel (Settings → Management Keys) und deine Team-ID. Normale API-Schlüssel können keine Abrechnungsdaten lesen."
+          }
+        }
+      }
+    },
+    "Requires an organization-wide API key. Project keys can’t read costs. Values run through yesterday." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt einen organisationsweiten API-Schlüssel. Projektschlüssel können keine Kosten lesen. Die Werte reichen bis gestern."
+          }
+        }
+      }
+    },
+    "Requires the API key of your M Plan. Pay-as-you-go keys don’t work here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt den API-Schlüssel deines M Plan. Schlüssel für nutzungsbasierte Abrechnung funktionieren hier nicht."
           }
         }
       }
@@ -551,6 +1121,16 @@
         }
       }
     },
+    "Search Providers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbieter suchen"
+          }
+        }
+      }
+    },
     "Server error (%lld)" : {
       "comment" : "HTTP status code",
       "localizations" : {
@@ -593,12 +1173,22 @@
         }
       }
     },
-    "Shows realistic sample data. Turns off automatically when you sign in." : {
+    "Shows realistic sample data. Turns off automatically when you sign in or add an API key." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt realistische Beispieldaten. Schaltet sich bei der Anmeldung automatisch aus."
+            "value" : "Zeigt realistische Beispieldaten. Wird automatisch ausgeschaltet, wenn du dich anmeldest oder einen API-Schlüssel hinzufügst."
+          }
+        }
+      }
+    },
+    "Shows spend, balance or limits of paid API access. Keys are stored only in the Keychain on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Ausgaben, Guthaben oder Limits bezahlter API-Zugänge. Schlüssel werden nur im Schlüsselbund auf diesem Gerät gespeichert."
           }
         }
       }
@@ -623,22 +1213,12 @@
         }
       }
     },
-    "Sign in once with Claude, ChatGPT, Gemini or Antigravity – the limits then update automatically." : {
+    "Sign in once with Claude, ChatGPT, Gemini or Antigravity, or add an API key – the limits then update automatically." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde dich einmal bei Claude, ChatGPT, Gemini oder Antigravity an – die Limits aktualisieren sich danach automatisch."
-          }
-        }
-      }
-    },
-    "Sign In to a Subscription" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei einem Abo anmelden"
+            "value" : "Melde dich einmal bei Claude, ChatGPT, Gemini oder Antigravity an oder füge einen API-Schlüssel hinzu – danach aktualisieren sich die Limits automatisch."
           }
         }
       }
@@ -694,6 +1274,56 @@
         }
       }
     },
+    "Spend this month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben im Monat"
+          }
+        }
+      }
+    },
+    "Spend today and this month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben heute und im Monat"
+          }
+        }
+      }
+    },
+    "Spent This Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben diesen Monat"
+          }
+        }
+      }
+    },
+    "Spent This Week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben diese Woche"
+          }
+        }
+      }
+    },
+    "Spent Today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben heute"
+          }
+        }
+      }
+    },
     "Subscriptions" : {
       "localizations" : {
         "de" : {
@@ -715,12 +1345,102 @@
         }
       }
     },
+    "Team ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Team-ID"
+          }
+        }
+      }
+    },
+    "Team ID not found for this key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Team-ID für diesen Schlüssel nicht gefunden"
+          }
+        }
+      }
+    },
+    "The key couldn’t be saved in the Keychain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel konnte nicht im Schlüsselbund gespeichert werden"
+          }
+        }
+      }
+    },
+    "The key is deleted from this device. It stays valid at the provider until you revoke it there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel wird von diesem Gerät gelöscht. Beim Anbieter bleibt er gültig, bis du ihn dort widerrufst."
+          }
+        }
+      }
+    },
+    "The key is stored only in the Keychain on this device and sent only to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel wird nur im Schlüsselbund auf diesem Gerät gespeichert und nur an %@ gesendet."
+          }
+        }
+      }
+    },
+    "The provider rejected this API key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Anbieter hat diesen API-Schlüssel abgelehnt"
+          }
+        }
+      }
+    },
+    "The provider reports no limit of its own. With your own value, the app can show how much is left." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Anbieter meldet selbst kein Limit. Mit einem eigenen Wert kann die App zeigen, wie viel noch übrig ist."
+          }
+        }
+      }
+    },
+    "The provider reports no usage data for this account" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Anbieter meldet für dieses Konto keine Nutzungsdaten"
+          }
+        }
+      }
+    },
     "The request timed out" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeitüberschreitung"
+          }
+        }
+      }
+    },
+    "This key isn’t allowed to read usage data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schlüssel darf keine Nutzungsdaten lesen"
           }
         }
       }
@@ -775,6 +1495,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tokens/Min."
+          }
+        }
+      }
+    },
+    "Too many requests – please try again later" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Anfragen – bitte später erneut versuchen"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt"
+          }
+        }
+      }
+    },
+    "Total Limit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamtlimit"
+          }
+        }
+      }
+    },
+    "Unchanged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unverändert"
           }
         }
       }

@@ -4,7 +4,6 @@ import Foundation
 
 /// A pluggable source of limits for one provider – a real API or a mock.
 nonisolated protocol AIProviderClient: Sendable {
-    var provider: ProviderID { get }
     func fetchLimits() async throws -> ProviderLimits
 }
 
@@ -16,6 +15,8 @@ nonisolated struct UsagePeriod {
     let dayEnd: Date
     let weekStart: Date
     let weekEnd: Date
+    let monthStart: Date
+    let monthEnd: Date
 
     init(now: Date) {
         var utc = Calendar(identifier: .iso8601)
@@ -25,6 +26,9 @@ nonisolated struct UsagePeriod {
         let week = utc.dateInterval(of: .weekOfYear, for: now)
         weekStart = week?.start ?? dayStart
         weekEnd = week?.end ?? dayEnd
+        let month = utc.dateInterval(of: .month, for: now)
+        monthStart = month?.start ?? dayStart
+        monthEnd = month?.end ?? dayEnd
     }
 }
 
@@ -93,69 +97,107 @@ extension HTTPURLResponse {
     }
 }
 
-// MARK: - Mock (demo mode)
+// MARK: - Demo mode
 
-/// Realistic demo data for Claude and Gemini: a rolling session window and a weekly limit,
-/// both as percentages with reset times.
-nonisolated struct MockProviderClient: AIProviderClient {
-    let provider: ProviderID
-    var simulatesLatency = true
+/// Realistic sample data: two subscriptions and a few API connections, none of them real.
+nonisolated enum DemoData {
+    static let sources: [LimitSource] = [
+        .subscription(.claude),
+        .subscription(.gemini),
+        .api(connection("0A1D0000-0000-4000-8000-000000000001", .elevenLabs)),
+        .api(connection("0A1D0000-0000-4000-8000-000000000002", .openAI, budget: 50)),
+        .api(connection("0A1D0000-0000-4000-8000-000000000003", .openRouter)),
+        .api(connection("0A1D0000-0000-4000-8000-000000000004", .deepSeek))
+    ]
 
-    static func supports(_ provider: ProviderID) -> Bool { provider == .claude || provider == .gemini }
+    /// Fixed IDs, so demo cards keep their identity across refreshes.
+    private static func connection(_ id: String, _ provider: APIProvider, budget: Double? = nil) -> APIConnection {
+        APIConnection(id: UUID(uuidString: id) ?? UUID(), provider: provider, keyKind: .admin, monthlyBudget: budget)
+    }
+
+    static func limits(for source: LimitSource, jitter: Bool = false, now: Date = .now) -> ProviderLimits {
+        let period = UsagePeriod(now: now)
+        func percent(_ value: Double) -> Double {
+            min(max(jitter ? value + Double.random(in: -3...3) : value, 0), 100).rounded()
+        }
+        func amount(_ value: Double) -> Double { jitter ? value * Double.random(in: 0.98...1.02) : value }
+
+        let windows: [LimitWindow]
+        switch source {
+        case .subscription(.gemini):
+            let weekEnd = period.weekEnd.addingTimeInterval(period.weekEnd.timeIntervalSince(now) > 2 * 86_400 ? -2 * 86_400 : 2 * 86_400)
+            windows = [
+                LimitWindow(period: .session, unit: .percent, used: percent(18), limit: 100, resetDate: now.addingTimeInterval(3 * 3600 + 45 * 60)),
+                LimitWindow(period: .weekly, unit: .percent, used: percent(52), limit: 100, resetDate: weekEnd)
+            ]
+        case .subscription:
+            windows = [
+                LimitWindow(period: .session, unit: .percent, used: percent(42), limit: 100, resetDate: now.addingTimeInterval(2 * 3600 + 13 * 60)),
+                LimitWindow(period: .weekly, unit: .percent, used: percent(78), limit: 100, resetDate: period.weekEnd)
+            ]
+        case .api(let connection):
+            windows = switch connection.provider {
+            case .elevenLabs:
+                [LimitWindow(period: .monthly, unit: .credits, used: amount(64_200), limit: 100_000, resetDate: now.addingTimeInterval(9 * 86_400 + 5 * 3600))]
+            case .openAI:
+                [
+                    LimitWindow(period: .daily, unit: .money, used: amount(1.84), resetDate: period.dayEnd),
+                    LimitWindow(period: .monthly, unit: .money, used: amount(21.37), limit: connection.monthlyBudget, resetDate: period.monthEnd)
+                ]
+            case .openRouter:
+                [
+                    LimitWindow(period: .balance, unit: .money, used: amount(74.75)),
+                    LimitWindow(period: .weekly, unit: .money, used: amount(6.2), limit: 20, resetDate: period.weekEnd)
+                ]
+            default:
+                [LimitWindow(period: .balance, unit: .money, used: amount(12.48))]
+            }
+        }
+        return ProviderLimits(windows: windows, fetchedAt: now)
+    }
+}
+
+nonisolated struct DemoClient: AIProviderClient {
+    let source: LimitSource
 
     func fetchLimits() async throws -> ProviderLimits {
-        if simulatesLatency {
-            try await Task.sleep(for: .milliseconds(Int.random(in: 350...1_200)))
-        }
-        return Self.makeLimits(for: provider, jitter: true)
+        try await Task.sleep(for: .milliseconds(Int.random(in: 350...1_200)))
+        return DemoData.limits(for: source, jitter: true)
     }
+}
 
-    /// Synchronous generator, also used for previews and widget placeholders.
-    static func makeLimits(for provider: ProviderID, jitter: Bool = false, now: Date = .now) -> ProviderLimits {
-        func vary(_ value: Double) -> Double {
-            let adjusted = jitter ? value + Double.random(in: -3...3) : value
-            return min(max(adjusted, 0), 100).rounded()
-        }
-        let period = UsagePeriod(now: now)
-        let geminiWeekEnd = period.weekEnd.timeIntervalSince(now) > 2 * 86_400
-            ? period.weekEnd.addingTimeInterval(-2 * 86_400)
-            : period.weekEnd.addingTimeInterval(2 * 86_400)
-        let windows: [LimitWindow] = switch provider {
-        case .gemini:
-            [
-                LimitWindow(period: .session, unit: .percent, used: vary(18), limit: 100,
-                            resetDate: now.addingTimeInterval(3 * 3600 + 45 * 60)),
-                LimitWindow(period: .weekly, unit: .percent, used: vary(52), limit: 100,
-                            resetDate: geminiWeekEnd)
-            ]
-        default:
-            [
-                LimitWindow(period: .session, unit: .percent, used: vary(42), limit: 100,
-                            resetDate: now.addingTimeInterval(2 * 3600 + 13 * 60)),
-                LimitWindow(period: .weekly, unit: .percent, used: vary(78), limit: 100,
-                            resetDate: period.weekEnd)
-            ]
-        }
-        return ProviderLimits(provider: provider, windows: windows, fetchedAt: now)
-    }
+/// Stands in for a connection whose key is gone from the Keychain.
+nonisolated private struct MissingKeyClient: AIProviderClient {
+    func fetchLimits() async throws -> ProviderLimits { throw ProviderError.missingKey }
 }
 
 // MARK: - Service
 
-/// Queries all active providers in parallel and merges the results into a snapshot.
+/// Queries all active sources in parallel and merges the results into a snapshot.
 nonisolated struct LimitsService {
-    /// Hard upper bound per provider, on top of the URL request timeout.
-    var perProviderTimeout: Duration = .seconds(30)
+    /// Hard upper bound per source, on top of the URL request timeout.
+    var perSourceTimeout: Duration = .seconds(30)
+    /// Requests in flight at once, so many connections don't exhaust the widget's memory and time.
+    var maxConcurrent = 6
+    /// Sources that haven't started by then keep their previous values, so a widget refresh always finishes.
+    var startDeadline: Duration = .seconds(45)
+    /// Replaceable in tests.
+    var makeClient: @Sendable (LimitSource, _ isDemo: Bool) -> any AIProviderClient = { source, isDemo in
+        isDemo ? DemoClient(source: source) : Self.liveClient(for: source)
+    }
 
-    func clients(for settings: AppSettings) -> [any AIProviderClient] {
-        settings.activeProviders.map { configuration -> any AIProviderClient in
-            settings.isDemoMode
-                ? MockProviderClient(provider: configuration.provider)
-                : Self.liveClient(for: configuration.provider)
+    /// The real client of a source, independent of demo mode.
+    static func liveClient(for source: LimitSource) -> any AIProviderClient {
+        switch source {
+        case .subscription(let provider):
+            return liveClient(for: provider)
+        case .api(let connection):
+            guard let key = KeychainStore.token(for: connection.keychainAccount) else { return MissingKeyClient() }
+            return APIClient(connection: connection, key: key)
         }
     }
 
-    /// The real client of a provider, independent of demo mode (also used to verify a fresh sign-in).
+    /// The real client of a subscription (also used to verify a fresh sign-in).
     static func liveClient(for provider: ProviderID) -> any AIProviderClient {
         switch provider {
         case .claude: ClaudeWebClient()
@@ -165,42 +207,63 @@ nonisolated struct LimitsService {
         }
     }
 
-    func fetchAll(settings: AppSettings, previous: LimitsSnapshot?) async -> LimitsSnapshot {
-        let clients = clients(for: settings)
+    /// - Parameter probing: Connection the user explicitly asked to check although that costs tokens.
+    ///   All others with `requiresPaidProbe` keep their previous values.
+    func fetchAll(settings: AppSettings, previous: LimitsSnapshot?, probing: APIConnection.ID? = nil) async -> LimitsSnapshot {
         let startedAt = Date.now
         // Only reuse stale data if it came from the same mode (demo vs. live).
         let previousResults = previous?.isDemo == settings.isDemoMode ? (previous?.results ?? []) : []
-        let timeout = perProviderTimeout
+        let isDemo = settings.isDemoMode
 
-        let results = await withTaskGroup(of: ProviderResult.self) { group in
-            for client in clients {
-                let fallback = previousResults.first { $0.provider == client.provider }?.limits
+        var results: [String: ProviderResult] = [:]
+        var pending: [LimitSource] = []
+        for source in settings.activeSources {
+            let earlier = previousResults.first { $0.id == source.id }
+            // Until new values arrive (or if none do), show the previous ones.
+            results[source.id] = ProviderResult(source: source, limits: earlier?.limits, error: earlier?.error)
+            if isDemo || source.connection?.requiresPaidProbe != true || source.connection?.id == probing {
+                pending.append(source)
+            }
+        }
+        let hasPending = !pending.isEmpty
+        let deadline = ContinuousClock.now + startDeadline
+
+        await withTaskGroup(of: ProviderResult.self) { group in
+            func startNext() {
+                guard !pending.isEmpty else { return }
+                let source = pending.removeFirst()
+                let fallback = results[source.id]?.limits
+                guard ContinuousClock.now < deadline else {
+                    results[source.id] = ProviderResult(source: source, limits: fallback, error: .timeout)
+                    return startNext()
+                }
+                let client = makeClient(source, isDemo)
+                let timeout = perSourceTimeout
                 group.addTask {
                     do {
                         let limits = try await Self.withTimeout(timeout) { try await client.fetchLimits() }
-                        return ProviderResult(provider: client.provider, limits: limits, error: nil)
+                        return ProviderResult(source: source, limits: limits, error: nil)
                     } catch is CancellationError {
                         // A cancelled refresh isn't a provider failure – keep the previous values silently.
-                        return ProviderResult(provider: client.provider, limits: fallback, error: nil)
+                        return ProviderResult(source: source, limits: fallback, error: nil)
                     } catch {
                         // Keep the last known values so the UI can still show them (marked as stale).
-                        return ProviderResult(provider: client.provider, limits: fallback, error: ProviderError(error))
+                        return ProviderResult(source: source, limits: fallback, error: ProviderError(error))
                     }
                 }
             }
-            var collected: [ProviderResult] = []
-            for await result in group { collected.append(result) }
-            return collected
+            for _ in 0..<maxConcurrent { startNext() }
+            for await result in group {
+                results[result.id] = result
+                startNext()
+            }
         }
 
-        let order = ProviderID.allCases
-        let sorted = results.sorted {
-            (order.firstIndex(of: $0.provider) ?? 0) < (order.firstIndex(of: $1.provider) ?? 0)
-        }
-        // Only advance the timestamp if at least one provider delivered new values. Otherwise the
+        let sorted = settings.activeSources.compactMap { results[$0.id] }
+        // Only advance the timestamp if at least one source delivered new values. Otherwise the
         // snapshot just carries old data, and marking it fresh would stop the widget from retrying.
         let fetchedAny = sorted.contains { ($0.limits?.fetchedAt ?? .distantPast) >= startedAt }
-        let updatedAt = fetchedAny || previousResults.isEmpty ? Date.now : (previous?.updatedAt ?? .now)
+        let updatedAt = fetchedAny || previousResults.isEmpty || !hasPending ? Date.now : (previous?.updatedAt ?? .now)
         return LimitsSnapshot(results: sorted, updatedAt: updatedAt, isDemo: settings.isDemoMode)
     }
 
@@ -224,9 +287,18 @@ nonisolated struct LimitsService {
 /// Single entry point used by the app, the widget timeline and the refresh App Intent.
 nonisolated enum LimitsRefresher {
     @discardableResult
-    static func refresh() async -> LimitsSnapshot {
+    static func refresh(probing: APIConnection.ID? = nil) async -> LimitsSnapshot {
         let settings = SharedStore.loadSettings()
-        let snapshot = await LimitsService().fetchAll(settings: settings, previous: SharedStore.loadSnapshot())
+        var snapshot = await LimitsService().fetchAll(settings: settings, previous: SharedStore.loadSnapshot(), probing: probing)
+        // Something may have been removed or renamed while the requests were running.
+        let current = SharedStore.loadSettings()
+        if current != settings, current.isDemoMode == settings.isDemoMode {
+            snapshot.results = current.activeSources.compactMap { source in
+                snapshot.results.first { $0.id == source.id }.map {
+                    ProviderResult(source: source, limits: $0.limits, error: $0.error)
+                }
+            }
+        }
         SharedStore.saveSnapshot(snapshot)
         return snapshot
     }
@@ -245,17 +317,14 @@ nonisolated enum LimitsRefresher {
 extension LimitsSnapshot {
     /// Demo snapshot for previews and widget placeholders.
     nonisolated static var preview: LimitsSnapshot {
-        let results = ProviderID.allCases.filter(MockProviderClient.supports).map {
-            ProviderResult(provider: $0, limits: MockProviderClient.makeLimits(for: $0), error: nil)
-        }
+        let results = DemoData.sources.map { ProviderResult(source: $0, limits: DemoData.limits(for: $0)) }
         return LimitsSnapshot(results: results, updatedAt: .now.addingTimeInterval(-120), isDemo: true)
     }
 
     /// Snapshot with demo limits plus signed-in providers without usage limits, for previews.
     nonisolated static var previewSignedIn: LimitsSnapshot {
         var snapshot = preview
-        let unsupported = ProviderID.allCases.filter { !MockProviderClient.supports($0) }
-        snapshot.results += unsupported.map { ProviderResult(provider: $0, limits: nil, error: .noUsageLimits) }
+        snapshot.results += [ProviderID.chatGPT, .antigravity].map { ProviderResult(source: .subscription($0), error: .noUsageLimits) }
         snapshot.isDemo = false
         return snapshot
     }
